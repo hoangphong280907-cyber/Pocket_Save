@@ -1,4 +1,4 @@
-const CACHE_NAME="pocket-save-v4";
+const CACHE_NAME="pocket-save-v5-auth";
 
 const urlsToCache = [
   "./?v=4",
