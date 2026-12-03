@@ -383,6 +383,35 @@
         .app-toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; z-index: 250; width: max-content; max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: 12px; background: var(--tooltip-bg); color: var(--tooltip-text); box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.4; text-align: center; transition: opacity 0.18s ease, transform 0.18s ease; }
         .app-toast.visible { opacity: 1; transform: translate(-50%, 0); }
         .bank-confirm-details { padding: 12px; margin: 12px 0; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.6; text-align: left; overflow-wrap: anywhere; }
+
+        body:not(.authenticated) #appContainer,
+        body:not(.authenticated) #bottomNav,
+        body:not(.authenticated) .modal-overlay,
+        body:not(.authenticated) .bottom-sheet-overlay { display: none !important; }
+        body.authenticated #authScreen { display: none !important; }
+        .auth-screen { width: 100%; max-width: 440px; min-height: calc(100vh - 32px); display: flex; align-items: center; justify-content: center; margin: 0 auto; padding: 24px 0; }
+        .auth-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px; box-shadow: var(--shadow-lg); }
+        .auth-brand { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; margin: 0 auto 16px; background: rgba(37,99,235,.1); color: var(--primary); font-size: 30px; }
+        .auth-title { text-align: center; font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -.5px; margin-bottom: 6px; }
+        .auth-subtitle { text-align: center; font-size: 13px; color: var(--secondary); line-height: 1.5; margin-bottom: 22px; }
+        .auth-view[hidden] { display: none !important; }
+        .auth-field { margin-bottom: 13px; }
+        .auth-field label { display: block; color: var(--secondary); font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+        .auth-field input { width: 100%; min-height: 48px; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--input-bg); color: var(--text); font: 500 14px var(--font); outline: none; }
+        .auth-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+        .auth-submit { margin-top: 6px; max-width: none; }
+        .auth-links { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+        .auth-link { border: 0; background: none; color: var(--primary); font: 600 12px var(--font); cursor: pointer; padding: 6px 0; }
+        .auth-status { min-height: 0; margin-top: 14px; border-radius: 10px; font-size: 12px; line-height: 1.5; }
+        .auth-status:not(:empty) { padding: 10px 12px; background: var(--surface); color: var(--text); }
+        .auth-status[data-kind="error"] { color: #B91C1C; background: #FEF2F2; }
+        .auth-status[data-kind="success"] { color: #166534; background: #F0FDF4; }
+        .auth-status[data-kind="info"] { color: var(--text); background: var(--surface); }
+        .auth-footnote { margin-top: 18px; color: var(--secondary); font-size: 10px; text-align: center; line-height: 1.55; }
+        .account-card { margin-bottom: 12px; }
+        .account-email { font-size: 13px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; margin: 6px 0 12px; }
+        .account-signout { width: 100%; max-width: none; }
+        @media (max-width: 380px) { .auth-card { padding: 24px 17px; } .auth-title { font-size: 22px; } }
         @media (max-width: 360px) {
             .challenge-actions { gap: 7px; }
             .challenge-actions .btn { padding: 10px 6px; font-size: 11px; }
@@ -458,6 +487,47 @@
     </style>
 </head>
   <body>
+
+    <section class="auth-screen" id="authScreen" aria-label="Đăng nhập Pocket Save">
+        <div class="auth-card">
+            <div class="auth-brand">💰</div>
+            <h1 class="auth-title">Pocket Save</h1>
+            <p class="auth-subtitle">Đăng nhập để tiếp tục hành trình tiết kiệm của bạn.</p>
+            <div class="auth-view" id="authLoginView">
+                <form id="authLoginForm" novalidate>
+                    <div class="auth-field"><label for="authLoginEmail">Email</label><input id="authLoginEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+                    <div class="auth-field"><label for="authLoginPassword">Mật khẩu</label><input id="authLoginPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required></div>
+                    <button class="btn btn-primary auth-submit" type="submit">Đăng nhập</button>
+                </form>
+                <div class="auth-links"><button class="auth-link" type="button" id="authShowRegister">Tạo tài khoản</button><button class="auth-link" type="button" id="authShowReset">Quên mật khẩu?</button></div>
+            </div>
+            <div class="auth-view" id="authRegisterView" hidden>
+                <form id="authRegisterForm" novalidate>
+                    <div class="auth-field"><label for="authRegisterEmail">Email</label><input id="authRegisterEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+                    <div class="auth-field"><label for="authRegisterPassword">Mật khẩu mới</label><input id="authRegisterPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Tối thiểu 8 ký tự" required></div>
+                    <div class="auth-field"><label for="authRegisterConfirm">Nhập lại mật khẩu</label><input id="authRegisterConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu" required></div>
+                    <button class="btn btn-primary auth-submit" type="submit">Tạo tài khoản</button>
+                </form>
+                <div class="auth-links"><button class="auth-link" type="button" id="authBackToLoginFromRegister">← Quay lại đăng nhập</button></div>
+            </div>
+            <div class="auth-view" id="authResetView" hidden>
+                <form id="authResetForm" novalidate>
+                    <div class="auth-field"><label for="authResetEmail">Email tài khoản</label><input id="authResetEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+                    <button class="btn btn-primary auth-submit" type="submit">Gửi liên kết đặt lại mật khẩu</button>
+                </form>
+                <div class="auth-links"><button class="auth-link" type="button" id="authBackToLoginFromReset">← Quay lại đăng nhập</button></div>
+            </div>
+            <div class="auth-view" id="authUpdateView" hidden>
+                <form id="authUpdateForm" novalidate>
+                    <div class="auth-field"><label for="authNewPassword">Mật khẩu mới</label><input id="authNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Tối thiểu 8 ký tự" required></div>
+                    <div class="auth-field"><label for="authNewPasswordConfirm">Nhập lại mật khẩu mới</label><input id="authNewPasswordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Nhập lại mật khẩu mới" required></div>
+                    <button class="btn btn-primary auth-submit" type="submit">Cập nhật mật khẩu</button>
+                </form>
+            </div>
+            <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div>
+            <p class="auth-footnote">Mật khẩu được xác thực bởi Supabase Auth. Pocket Save không lưu hoặc đọc mật khẩu của bạn. Dữ liệu tiết kiệm hiện lưu riêng trên thiết bị theo tài khoản.</p>
+        </div>
+    </section>
     <div class="app-container" id="appContainer">
         <div class="header"><div style="display:flex;justify-content:space-between;align-items:center;"><button class="theme-toggle" onclick="toggleTheme()" aria-label="Đổi giao diện">🌙</button><h1>Pocket Save</h1><button class="profile-toggle" id="profileToggle" onclick="openProfilePage()" aria-label="Hồ sơ và tài khoản ngân hàng">👤</button></div><div class="date-info"><span class="day-name" id="dayName"></span> — <span id="dateString"></span></div></div>
         <div id="mainContentArea">
@@ -474,8 +544,14 @@
             <div class="page" id="pageProfile" style="display:none;">
                 <div class="section-header"><span class="section-icon">👤</span><span class="section-title">Hồ sơ & tài khoản ngân hàng</span></div>
                 <div class="section-subtitle">Thiết lập một lần để mở ứng dụng ngân hàng ngay từ thử thách tiết kiệm.</div>
+                <div class="profile-card account-card">
+                    <div class="section-header"><span class="section-icon">🔐</span><span class="section-title">Tài khoản đăng nhập</span></div>
+                    <div class="account-email" id="authUserEmail">—</div>
+                    <p class="profile-intro">Dữ liệu tiết kiệm và hồ sơ ngân hàng được tách riêng theo tài khoản trên thiết bị này. Hiện tại chưa có đồng bộ dữ liệu giữa nhiều thiết bị.</p>
+                    <button class="btn btn-outline account-signout" type="button" onclick="signOutPocketSave()">Đăng xuất</button>
+                </div>
                 <div class="profile-card">
-                    <p class="profile-intro">Nhập thông tin người dùng và tài khoản nhận tiền của chính bạn. Đây là hồ sơ trên thiết bị, chưa phải hệ thống đăng nhập hay tài khoản đám mây.</p>
+                    <p class="profile-intro">Thông tin ngân hàng của bạn được lưu trên thiết bị hiện tại. Pocket Save không yêu cầu và không lưu mật khẩu ngân hàng, mã PIN hay OTP.</p>
                     <form id="profileForm" onsubmit="event.preventDefault(); saveProfile();">
                         <div class="profile-field">
                             <label for="profileFullName">Họ và tên</label>
@@ -550,7 +626,256 @@
     <div class="modal-overlay" id="editModalOverlay" style="display:none;"><div class="modal"><h2>Chỉnh sửa khoản tiết kiệm</h2><p id="editModalDate" style="font-size:13px;color:var(--secondary);margin-bottom:12px;"></p><div class="currency-input-wrapper"><input type="text" id="editAmountInput" placeholder="Nhập số tiền mới..." inputmode="numeric" autocomplete="off" spellcheck="false" oninput="handleMoneyInput(this)"><span class="currency-suffix">VNĐ</span></div><div class="money-words" id="editAmountWords"></div><div class="validation-msg" id="editAmountValidation"></div><textarea id="editNoteInput" placeholder="Ghi chú..." style="margin-top:8px;"></textarea><div class="modal-buttons"><button class="btn btn-outline" onclick="closeEditModal()">Huỷ</button><button class="btn btn-primary" onclick="confirmEdit()">Lưu thay đổi</button></div></div></div>
     <div class="modal-overlay" id="deleteModalOverlay" style="display:none;"><div class="modal"><h2>Xác nhận xóa</h2><p>Nếu xóa, dữ liệu sẽ không thể khôi phục.</p><div class="modal-buttons"><button class="btn btn-outline" onclick="closeDeleteModal()">Huỷ</button><button class="btn btn-danger" onclick="confirmDelete()">Xóa</button></div></div></div>
    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
     <script> 
+
+        const POCKET_SAVE_SUPABASE_URL = 'https://tfqtbhdymjrrnyvdljni.supabase.co';
+        const POCKET_SAVE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_uEmWKi5kTjt6nPf4kcNbnw_gseYZsGG';
+        const pocketSupabase = window.supabase && typeof window.supabase.createClient === 'function'
+            ? window.supabase.createClient(POCKET_SAVE_SUPABASE_URL, POCKET_SAVE_SUPABASE_PUBLISHABLE_KEY, {
+                auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+            })
+            : null;
+
+        // Supabase owns its auth token in native localStorage; app data is namespaced per signed-in user.
+        const nativeLocalStorage = window.localStorage;
+        let activeAppStoragePrefix = null;
+        const appStorage = {
+            get length() {
+                if (!activeAppStoragePrefix) return 0;
+                let count = 0;
+                for (let i = 0; i < nativeLocalStorage.length; i++) {
+                    const key = nativeLocalStorage.key(i);
+                    if (key && key.startsWith(activeAppStoragePrefix)) count++;
+                }
+                return count;
+            },
+            key(index) {
+                if (!activeAppStoragePrefix || index < 0) return null;
+                let count = 0;
+                for (let i = 0; i < nativeLocalStorage.length; i++) {
+                    const key = nativeLocalStorage.key(i);
+                    if (key && key.startsWith(activeAppStoragePrefix)) {
+                        if (count === index) return key.slice(activeAppStoragePrefix.length);
+                        count++;
+                    }
+                }
+                return null;
+            },
+            getItem(key) {
+                return activeAppStoragePrefix ? nativeLocalStorage.getItem(activeAppStoragePrefix + String(key)) : null;
+            },
+            setItem(key, value) {
+                if (!activeAppStoragePrefix) throw new Error('Pocket Save storage is locked until sign-in.');
+                nativeLocalStorage.setItem(activeAppStoragePrefix + String(key), String(value));
+            },
+            removeItem(key) {
+                if (activeAppStoragePrefix) nativeLocalStorage.removeItem(activeAppStoragePrefix + String(key));
+            }
+        };
+
+        function setUserStorageScope(userId) {
+            const prefix = 'pocket_save_user_' + userId + '::';
+            const migrationFlag = 'pocket_save_auth_legacy_migrated_v1';
+            if (!nativeLocalStorage.getItem(migrationFlag)) {
+                const legacyKeys = [];
+                for (let i = 0; i < nativeLocalStorage.length; i++) {
+                    const key = nativeLocalStorage.key(i);
+                    if (key && key.startsWith('pocket_save_') && !key.startsWith('pocket_save_user_') && key !== migrationFlag) legacyKeys.push(key);
+                }
+                legacyKeys.forEach(key => {
+                    const value = nativeLocalStorage.getItem(key);
+                    const scopedKey = prefix + key;
+                    if (nativeLocalStorage.getItem(scopedKey) === null && value !== null) nativeLocalStorage.setItem(scopedKey, value);
+                    nativeLocalStorage.removeItem(key);
+                });
+                nativeLocalStorage.setItem(migrationFlag, '1');
+            }
+            activeAppStoragePrefix = prefix;
+        }
+
+        let initializedUserId = null;
+        let authInitializationReady = false;
+        let authEventDuringInitialization = null;
+        let authPasswordRecoveryPending = false;
+
+        function setAuthStatus(message, kind) {
+            const status = document.getElementById('authStatus');
+            if (!status) return;
+            status.textContent = message || '';
+            status.dataset.kind = kind || 'info';
+        }
+
+        function showAuthView(viewName) {
+            const targetId = 'auth' + viewName.charAt(0).toUpperCase() + viewName.slice(1) + 'View';
+            document.querySelectorAll('.auth-view').forEach(view => { view.hidden = view.id !== targetId; });
+            setAuthStatus('', 'info');
+        }
+
+        function setAuthFormBusy(formId, busy) {
+            const form = document.getElementById(formId);
+            if (!form) return;
+            form.querySelectorAll('button[type="submit"]').forEach(button => {
+                button.disabled = busy;
+                if (!busy && button.dataset.defaultLabel) button.textContent = button.dataset.defaultLabel;
+                if (busy) button.textContent = 'Đang xử lý...';
+            });
+        }
+
+        function getPocketSaveRedirectUrl() {
+            return window.location.origin + window.location.pathname;
+        }
+
+        function enterPocketSaveApp(user) {
+            if (!user || !user.id) return;
+            const isNewSession = initializedUserId !== user.id;
+            setUserStorageScope(user.id);
+            document.body.classList.add('authenticated');
+            const email = document.getElementById('authUserEmail');
+            if (email) email.textContent = user.email || 'Tài khoản đã đăng nhập';
+            if (isNewSession) {
+                isEnvelopeOpen = false;
+                isCompleted = false;
+                currentTarget = 0;
+                init();
+                initializedUserId = user.id;
+                setTimeout(checkBankReturn, 500);
+            }
+        }
+
+        function lockPocketSaveApp() {
+            document.body.classList.remove('authenticated');
+            activeAppStoragePrefix = null;
+            initializedUserId = null;
+        }
+
+        async function signOutPocketSave() {
+            if (!pocketSupabase) return;
+            const { error } = await pocketSupabase.auth.signOut();
+            if (error) showToast('Không thể đăng xuất lúc này. Hãy thử lại.');
+        }
+
+        async function handlePocketSaveLogin(event) {
+            event.preventDefault();
+            if (!pocketSupabase) return setAuthStatus('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối rồi tải lại trang.', 'error');
+            const email = document.getElementById('authLoginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authLoginPassword').value;
+            setAuthFormBusy('authLoginForm', true);
+            setAuthStatus('Đang xác thực tài khoản...', 'info');
+            const { data, error } = await pocketSupabase.auth.signInWithPassword({ email, password });
+            setAuthFormBusy('authLoginForm', false);
+            if (error) return setAuthStatus('Đăng nhập chưa thành công. Hãy kiểm tra email và mật khẩu rồi thử lại.', 'error');
+            if (data && data.user) enterPocketSaveApp(data.user);
+        }
+
+        async function handlePocketSaveRegister(event) {
+            event.preventDefault();
+            if (!pocketSupabase) return setAuthStatus('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối rồi tải lại trang.', 'error');
+            const email = document.getElementById('authRegisterEmail').value.trim().toLowerCase();
+            const password = document.getElementById('authRegisterPassword').value;
+            const confirmPassword = document.getElementById('authRegisterConfirm').value;
+            if (password.length < 8) return setAuthStatus('Mật khẩu cần có ít nhất 8 ký tự.', 'error');
+            if (password !== confirmPassword) return setAuthStatus('Hai mật khẩu không khớp.', 'error');
+            setAuthFormBusy('authRegisterForm', true);
+            setAuthStatus('Đang tạo tài khoản...', 'info');
+            const { data, error } = await pocketSupabase.auth.signUp({ email, password, options: { emailRedirectTo: getPocketSaveRedirectUrl() } });
+            setAuthFormBusy('authRegisterForm', false);
+            if (error) return setAuthStatus('Không thể tạo tài khoản: ' + error.message, 'error');
+            if (data && data.session && data.user) return enterPocketSaveApp(data.user);
+            showAuthView('login');
+            document.getElementById('authLoginEmail').value = email;
+            setAuthStatus('Đã gửi yêu cầu đăng ký. Hãy mở email để xác nhận tài khoản, sau đó quay lại đăng nhập.', 'success');
+        }
+
+        async function handlePocketSaveResetRequest(event) {
+            event.preventDefault();
+            if (!pocketSupabase) return setAuthStatus('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối rồi tải lại trang.', 'error');
+            const email = document.getElementById('authResetEmail').value.trim().toLowerCase();
+            setAuthFormBusy('authResetForm', true);
+            setAuthStatus('Đang gửi yêu cầu đặt lại mật khẩu...', 'info');
+            const { error } = await pocketSupabase.auth.resetPasswordForEmail(email, { redirectTo: getPocketSaveRedirectUrl() });
+            setAuthFormBusy('authResetForm', false);
+            if (error) return setAuthStatus('Không thể gửi email đặt lại mật khẩu: ' + error.message, 'error');
+            setAuthStatus('Nếu email tồn tại và được phép nhận thư, liên kết đặt lại mật khẩu sẽ được gửi tới hộp thư đó.', 'success');
+        }
+
+        async function handlePocketSavePasswordUpdate(event) {
+            event.preventDefault();
+            if (!pocketSupabase) return setAuthStatus('Không tải được thư viện đăng nhập. Hãy tải lại trang.', 'error');
+            const password = document.getElementById('authNewPassword').value;
+            const confirmation = document.getElementById('authNewPasswordConfirm').value;
+            if (password.length < 8) return setAuthStatus('Mật khẩu mới cần có ít nhất 8 ký tự.', 'error');
+            if (password !== confirmation) return setAuthStatus('Hai mật khẩu mới không khớp.', 'error');
+            setAuthFormBusy('authUpdateForm', true);
+            const { error } = await pocketSupabase.auth.updateUser({ password });
+            setAuthFormBusy('authUpdateForm', false);
+            if (error) return setAuthStatus('Không thể cập nhật mật khẩu: ' + error.message, 'error');
+            authPasswordRecoveryPending = false;
+            await pocketSupabase.auth.signOut();
+            showAuthView('login');
+            setAuthStatus('Đã cập nhật mật khẩu. Hãy đăng nhập bằng mật khẩu mới.', 'success');
+        }
+
+        function setupPocketSaveAuthUI() {
+            document.getElementById('authLoginForm').addEventListener('submit', handlePocketSaveLogin);
+            document.getElementById('authRegisterForm').addEventListener('submit', handlePocketSaveRegister);
+            document.getElementById('authResetForm').addEventListener('submit', handlePocketSaveResetRequest);
+            document.getElementById('authUpdateForm').addEventListener('submit', handlePocketSavePasswordUpdate);
+            document.getElementById('authShowRegister').addEventListener('click', () => showAuthView('register'));
+            document.getElementById('authShowReset').addEventListener('click', () => showAuthView('reset'));
+            document.getElementById('authBackToLoginFromRegister').addEventListener('click', () => showAuthView('login'));
+            document.getElementById('authBackToLoginFromReset').addEventListener('click', () => showAuthView('login'));
+            document.querySelectorAll('.auth-view button[type="submit"]').forEach(button => { button.dataset.defaultLabel = button.textContent; });
+        }
+
+        function handleAuthStateChange(event, session) {
+            if (event === 'PASSWORD_RECOVERY') {
+                authPasswordRecoveryPending = true;
+                lockPocketSaveApp();
+                showAuthView('update');
+                setAuthStatus('Tạo mật khẩu mới cho tài khoản của bạn.', 'info');
+                return;
+            }
+            if (!authInitializationReady) {
+                authEventDuringInitialization = { event, session };
+                return;
+            }
+            if (session && session.user) enterPocketSaveApp(session.user);
+            else {
+                lockPocketSaveApp();
+                showAuthView('login');
+            }
+        }
+
+        async function initializePocketSaveAuth() {
+            setupPocketSaveAuthUI();
+            if (!pocketSupabase) {
+                lockPocketSaveApp();
+                setAuthStatus('Không tải được thư viện đăng nhập. Hãy kiểm tra kết nối Internet rồi tải lại trang.', 'error');
+                return;
+            }
+            pocketSupabase.auth.onAuthStateChange(handleAuthStateChange);
+            const { data, error } = await pocketSupabase.auth.getSession();
+            if (error) {
+                authInitializationReady = true;
+                lockPocketSaveApp();
+                setAuthStatus('Không thể kiểm tra phiên đăng nhập: ' + error.message, 'error');
+                return;
+            }
+            authInitializationReady = true;
+            if (authPasswordRecoveryPending) {
+                lockPocketSaveApp();
+                showAuthView('update');
+                setAuthStatus('Tạo mật khẩu mới cho tài khoản của bạn.', 'info');
+                return;
+            }
+            const session = authEventDuringInitialization ? authEventDuringInitialization.session : data.session;
+            if (session && session.user) enterPocketSaveApp(session.user);
+            else {
+                lockPocketSaveApp();
+                showAuthView('login');
+            }
+        }
         function formatCurrency(amount) { return amount.toLocaleString('vi-VN'); }
         function formatCurrencyDisplay(amount) { return formatCurrency(amount) + ' VNĐ'; }
         function parseCurrencyInput(raw) { if (!raw) return 0; const cleaned = raw.replace(/[^\d]/g, ''); const num = parseInt(cleaned, 10); return isNaN(num) ? 0 : num; }
@@ -568,18 +893,18 @@
         function getDateString(d) { return `ngày ${d.getDate()} tháng ${d.getMonth()+1}, ${d.getFullYear()}`; }
         function formatDateKey(k) { const p = k.split('-'); if (p.length !== 3) return k; return `${p[2]}/${p[1]}/${p[0]}`; }
         function generateRandomTarget() { return (Math.floor(Math.random() * ((MAX_DAILY_SAVING - MIN_DAILY_SAVING) / 1000 + 1)) * 1000) + MIN_DAILY_SAVING; }
-        function getGoals() { try { return JSON.parse(localStorage.getItem('pocket_save_goals') || '[]'); } catch (e) { return []; } }
-        function saveGoals(g) { localStorage.setItem('pocket_save_goals', JSON.stringify(g)); }
+        function getGoals() { try { return JSON.parse(appStorage.getItem('pocket_save_goals') || '[]'); } catch (e) { return []; } }
+        function saveGoals(g) { appStorage.setItem('pocket_save_goals', JSON.stringify(g)); }
         function getGoalById(id) { return getGoals().find(g => g.id === id); }
         function addAmountToGoal(goalId, amount) { const goals = getGoals(); const g = goals.find(x => x.id === goalId); if (g) { g.currentSaved = (g.currentSaved || 0) + amount; g.updatedDate = getTodayKey(); } saveGoals(goals); }
         function removeAmountFromGoal(goalId, amount) { const goals = getGoals(); const g = goals.find(x => x.id === goalId); if (g) { g.currentSaved = Math.max((g.currentSaved || 0) - amount, 0); g.updatedDate = getTodayKey(); } saveGoals(goals); }
-        function saveChallengeData(data) { localStorage.setItem(`pocket_save_${getTodayKey()}`, JSON.stringify(data)); }
-        function saveChallengeDataForDate(dk, data) { localStorage.setItem(`pocket_save_${dk}`, JSON.stringify(data)); }
-        function deleteChallengeDataForDate(dk) { localStorage.removeItem(`pocket_save_${dk}`); }
-        function loadChallengeData() { const r = localStorage.getItem(`pocket_save_${getTodayKey()}`); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
-        function loadAllChallengeData() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile' && k !== 'pocket_save_pending_bank_transfer') { const r = localStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
+        function saveChallengeData(data) { appStorage.setItem(`pocket_save_${getTodayKey()}`, JSON.stringify(data)); }
+        function saveChallengeDataForDate(dk, data) { appStorage.setItem(`pocket_save_${dk}`, JSON.stringify(data)); }
+        function deleteChallengeDataForDate(dk) { appStorage.removeItem(`pocket_save_${dk}`); }
+        function loadChallengeData() { const r = appStorage.getItem(`pocket_save_${getTodayKey()}`); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
+        function loadAllChallengeData() { const a = []; for (let i = 0; i < appStorage.length; i++) { const k = appStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile' && k !== 'pocket_save_pending_bank_transfer') { const r = appStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
 
-        function loadProfile() { try { const value = JSON.parse(localStorage.getItem('pocket_save_profile') || 'null'); return value && typeof value === 'object' ? value : null; } catch (e) { return null; } }
+        function loadProfile() { try { const value = JSON.parse(appStorage.getItem('pocket_save_profile') || 'null'); return value && typeof value === 'object' ? value : null; } catch (e) { return null; } }
         function openProfilePage() { const profile = loadProfile(); $('profileFullName').value = profile?.fullName || ''; $('profileBank').value = profile?.bankCode || ''; $('profileAccountNumber').value = profile?.accountNumber || ''; $('profileAccountName').value = profile?.accountName || ''; switchPage('profile'); }
         function saveProfile() {
             const fullName = $('profileFullName').value.trim();
@@ -592,14 +917,14 @@
             if (!/^[0-9]{5,24}$/.test(accountNumber)) { alert('Số tài khoản cần gồm 5–24 chữ số.'); $('profileAccountNumber').focus(); return; }
             if (!selectedBank || !selectedBank.dataset.app) { alert('Ngân hàng đã chọn chưa có cấu hình Deeplink.'); return; }
             const profile = { fullName, bankCode, bankAppCode: selectedBank.dataset.app, bankName: selectedBank.textContent.trim(), accountNumber, accountName, updatedAt: new Date().toISOString() };
-            try { localStorage.setItem('pocket_save_profile', JSON.stringify(profile)); }
+            try { appStorage.setItem('pocket_save_profile', JSON.stringify(profile)); }
             catch (e) { alert('Không thể lưu hồ sơ trên thiết bị này.'); return; }
             showToast('Đã lưu hồ sơ ngân hàng trên thiết bị này.');
             switchPage('home');
         }
         function deleteProfile() {
             if (!confirm('Xóa họ tên và thông tin tài khoản ngân hàng đã lưu trên thiết bị này?')) return;
-            localStorage.removeItem('pocket_save_profile');
+            appStorage.removeItem('pocket_save_profile');
             $('profileForm').reset();
             showToast('Đã xóa hồ sơ ngân hàng.');
             switchPage('home');
@@ -658,32 +983,32 @@
                 bn: profile.accountName,
                 url: returnUrl.toString()
             });
-            try { localStorage.setItem('pocket_save_pending_bank_transfer', JSON.stringify({ amount: currentTarget, date: getTodayKey() })); }
+            try { appStorage.setItem('pocket_save_pending_bank_transfer', JSON.stringify({ amount: currentTarget, date: getTodayKey() })); }
             catch (e) { showToast('Không thể lưu trạng thái quay lại. Bạn vẫn có thể mở ngân hàng bằng liên kết.'); }
             cancelBankLinkConfirm();
             window.location.href = 'https://dl.vietqr.io/pay?' + params.toString();
         }
         function checkBankReturn() {
-            if (document.visibilityState !== 'visible') return;
-            const pending = localStorage.getItem('pocket_save_pending_bank_transfer');
+            if (!activeAppStoragePrefix || document.visibilityState !== 'visible') return;
+            const pending = appStorage.getItem('pocket_save_pending_bank_transfer');
             if (!pending) return;
             let details = null;
             try { details = JSON.parse(pending); } catch (e) {}
-            if (!details) { localStorage.removeItem('pocket_save_pending_bank_transfer'); return; }
+            if (!details) { appStorage.removeItem('pocket_save_pending_bank_transfer'); return; }
             const currentUrl = new URL(window.location.href);
             if (currentUrl.searchParams.has('bankReturn')) {
                 currentUrl.searchParams.delete('bankReturn');
                 history.replaceState({}, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
             }
-            localStorage.removeItem('pocket_save_pending_bank_transfer');
+            appStorage.removeItem('pocket_save_pending_bank_transfer');
             $('bankReturnAmount').textContent = 'Bạn định chuyển ' + formatCurrencyDisplay(details.amount) + '. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng; Pocket Save không thể tự xác minh tiền đã vào tài khoản.';
             $('bankReturnOverlay').style.display = 'flex';
         }
         function dismissBankReturn() { $('bankReturnOverlay').style.display = 'none'; }
         function confirmBankReturn() { $('bankReturnOverlay').style.display = 'none'; openCompleteModal(); }
 
-        function getTheme() { return localStorage.getItem('pocket_save_theme') || 'light'; }
-        function setTheme(theme) { localStorage.setItem('pocket_save_theme', theme); applyTheme(theme); }
+        function getTheme() { return appStorage.getItem('pocket_save_theme') || 'light'; }
+        function setTheme(theme) { appStorage.setItem('pocket_save_theme', theme); applyTheme(theme); }
         function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); const toggleBtn = document.querySelector('.theme-toggle'); if (toggleBtn) toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙'; }
         function toggleTheme() { const current = getTheme(); const next = current === 'dark' ? 'light' : 'dark'; setTheme(next); }
 
@@ -800,12 +1125,12 @@
         function updateJournalSummary(filtered) { const completed = filtered.filter(d => d.completed && d.savedAmount); const total = completed.reduce((s, d) => s + (d.savedAmount || 0), 0); const avg = completed.length ? Math.round(total / completed.length) : 0; jsDaysCount.textContent = completed.length + ' ngày'; jsTotalSaved.textContent = formatCurrencyDisplay(total); jsAverage.textContent = formatCurrencyDisplay(avg) + '/ngày'; }
         function renderJournalRecords() { const filtered = getFilteredRecords(); updateJournalSummary(filtered); activeDropdown = null; if (!filtered.length) { journalRecords.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Chưa có dữ liệu tiết kiệm.</div><div class="empty-desc">Hãy bắt đầu với khoản tiết kiệm đầu tiên của bạn.</div></div>'; return; } journalRecords.innerHTML = filtered.map(r => { const df = formatDateKey(r._dateKey); const tgt = r.target || 0; const sv = r.savedAmount || 0; const reached = r.completed && sv >= tgt; const bc = reached ? 'success' : 'recorded'; const bt = reached ? '✅ Đạt mục tiêu' : '💙 Đã ghi nhận'; const hasAllocation = r.allocation && r.allocation.length > 0; const goal = !hasAllocation && r.goalId ? getGoalById(r.goalId) : null; let allocationHTML = ''; if (hasAllocation) { const goals = getGoals(); allocationHTML = '<div class="jr-allocation"><div class="jra-title">📋 Đã phân bổ</div>' + r.allocation.map(a => { const g = getGoalById(a.goalId); return g ? `<div class="jra-item"><span>${g.emoji||'🎯'} ${g.name}</span><span>${formatCurrencyDisplay(a.amount)}</span></div>` : ''; }).join('') + '</div>'; } return `<div class="journal-record" id="record-${r._dateKey}"><div class="jr-header"><span class="jr-date">📅 ${df}</span><button class="jr-menu-btn" onclick="toggleDropdown(event,'${r._dateKey}')">⋮</button></div><div class="jr-row"><span class="jr-label">Mục tiêu</span><span class="jr-value">${formatCurrencyDisplay(tgt)}</span></div>${r.completed?`<div class="jr-row"><span class="jr-label">Đã tiết kiệm</span><span class="jr-value">${formatCurrencyDisplay(sv)}</span></div>`:''}${goal?`<div class="jr-row"><span class="jr-label">Mục tiêu dài hạn</span><span class="jr-value">${goal.emoji||'🎯'} ${goal.name}</span></div>`:''}${allocationHTML}${r.note?`<div class="jr-note">📝 ${r.note}</div>`:''}${r.completed?`<span class="jr-badge ${bc}">${bt}</span>`:'<span style="font-size:10px;color:var(--secondary);">Chưa hoàn thành</span>'}<div class="dropdown-menu" id="dropdown-${r._dateKey}" style="display:none;"><button onclick="openEditModal('${r._dateKey}')">✏️ Chỉnh sửa</button><button class="danger" onclick="openDeleteModal('${r._dateKey}')">🗑️ Xóa</button></div></div>`; }).join(''); }
         function toggleDropdown(e, dk) { e.stopPropagation(); const dd = document.getElementById(`dropdown-${dk}`); if (activeDropdown && activeDropdown !== dd) activeDropdown.style.display = 'none'; if (dd.style.display === 'none' || !dd.style.display) { dd.style.display = 'block'; activeDropdown = dd; } else { dd.style.display = 'none'; activeDropdown = null; } }
-        function openEditModal(dk) { activeDropdown = null; editingDateKey = dk; const r = localStorage.getItem(`pocket_save_${dk}`); if (!r) return; try { const d = JSON.parse(r); setMoneyInputValue(editAmountInput, d.savedAmount || 0); editNoteInput.value = d.note || ''; editModalDate.textContent = `Ngày: ${formatDateKey(dk)} — Mục tiêu: ${formatCurrencyDisplay(d.target||0)}`; editModalOverlay.style.display = 'flex'; setTimeout(() => editAmountInput.focus(), 100); } catch (e) {} }
+        function openEditModal(dk) { activeDropdown = null; editingDateKey = dk; const r = appStorage.getItem(`pocket_save_${dk}`); if (!r) return; try { const d = JSON.parse(r); setMoneyInputValue(editAmountInput, d.savedAmount || 0); editNoteInput.value = d.note || ''; editModalDate.textContent = `Ngày: ${formatDateKey(dk)} — Mục tiêu: ${formatCurrencyDisplay(d.target||0)}`; editModalOverlay.style.display = 'flex'; setTimeout(() => editAmountInput.focus(), 100); } catch (e) {} }
         function closeEditModal() { editModalOverlay.style.display = 'none'; editingDateKey = null; }
-        function confirmEdit() { if (!editingDateKey) return; const newAmount = getMoneyInputValue(editAmountInput); if (newAmount < MIN_DAILY_SAVING || newAmount > MAX_DAILY_SAVING) { editAmountValidation.textContent = 'Khoản tiết kiệm phải từ 50.000 đến 500.000 VNĐ.'; editAmountInput.focus(); editAmountInput.style.borderColor = '#EF4444'; setTimeout(() => editAmountInput.style.borderColor = 'var(--border)', 1500); return; } editAmountValidation.textContent = ''; const r = localStorage.getItem(`pocket_save_${editingDateKey}`); if (!r) return; try { const d = JSON.parse(r); const oldAmount = d.savedAmount || 0; if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); const totalNew = newAmount; const oldTotal = oldAmount; if (oldTotal > 0) { const ratio = totalNew / oldTotal; d.allocation.forEach(a => { const newAllocAmount = Math.round(a.amount * ratio); a.amount = newAllocAmount; addAmountToGoal(a.goalId, newAllocAmount); }); } const sumAlloc = d.allocation.reduce((s, a) => s + a.amount, 0); const diff = totalNew - sumAlloc; if (diff !== 0 && d.allocation.length > 0) { d.allocation[0].amount += diff; addAmountToGoal(d.allocation[0].goalId, diff); } } else if (d.goalId) { removeAmountFromGoal(d.goalId, oldAmount); addAmountToGoal(d.goalId, newAmount); } d.savedAmount = newAmount; d.note = editNoteInput.value.trim(); d.completed = true; saveChallengeDataForDate(editingDateKey, d); } catch (e) {} closeEditModal(); refreshAll(); }
+        function confirmEdit() { if (!editingDateKey) return; const newAmount = getMoneyInputValue(editAmountInput); if (newAmount < MIN_DAILY_SAVING || newAmount > MAX_DAILY_SAVING) { editAmountValidation.textContent = 'Khoản tiết kiệm phải từ 50.000 đến 500.000 VNĐ.'; editAmountInput.focus(); editAmountInput.style.borderColor = '#EF4444'; setTimeout(() => editAmountInput.style.borderColor = 'var(--border)', 1500); return; } editAmountValidation.textContent = ''; const r = appStorage.getItem(`pocket_save_${editingDateKey}`); if (!r) return; try { const d = JSON.parse(r); const oldAmount = d.savedAmount || 0; if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); const totalNew = newAmount; const oldTotal = oldAmount; if (oldTotal > 0) { const ratio = totalNew / oldTotal; d.allocation.forEach(a => { const newAllocAmount = Math.round(a.amount * ratio); a.amount = newAllocAmount; addAmountToGoal(a.goalId, newAllocAmount); }); } const sumAlloc = d.allocation.reduce((s, a) => s + a.amount, 0); const diff = totalNew - sumAlloc; if (diff !== 0 && d.allocation.length > 0) { d.allocation[0].amount += diff; addAmountToGoal(d.allocation[0].goalId, diff); } } else if (d.goalId) { removeAmountFromGoal(d.goalId, oldAmount); addAmountToGoal(d.goalId, newAmount); } d.savedAmount = newAmount; d.note = editNoteInput.value.trim(); d.completed = true; saveChallengeDataForDate(editingDateKey, d); } catch (e) {} closeEditModal(); refreshAll(); }
         function openDeleteModal(dk) { activeDropdown = null; deletingDateKey = dk; deleteModalOverlay.style.display = 'flex'; }
         function closeDeleteModal() { deleteModalOverlay.style.display = 'none'; deletingDateKey = null; }
-        function confirmDelete() { if (!deletingDateKey) return; const el = document.getElementById(`record-${deletingDateKey}`); if (el) el.classList.add('removing'); const r = localStorage.getItem(`pocket_save_${deletingDateKey}`); if (r) { try { const d = JSON.parse(r); if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); } else if (d.goalId && d.savedAmount) { removeAmountFromGoal(d.goalId, d.savedAmount); } } catch (e) {} } setTimeout(() => { deleteChallengeDataForDate(deletingDateKey); closeDeleteModal(); refreshAll(); }, 300); }
+        function confirmDelete() { if (!deletingDateKey) return; const el = document.getElementById(`record-${deletingDateKey}`); if (el) el.classList.add('removing'); const r = appStorage.getItem(`pocket_save_${deletingDateKey}`); if (r) { try { const d = JSON.parse(r); if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); } else if (d.goalId && d.savedAmount) { removeAmountFromGoal(d.goalId, d.savedAmount); } } catch (e) {} } setTimeout(() => { deleteChallengeDataForDate(deletingDateKey); closeDeleteModal(); refreshAll(); }, 300); }
 
         function buildChartHTML(bars) { if (!bars.length) return '<div style="text-align:center;padding:20px;color:var(--secondary);font-size:12px;">Chưa có dữ liệu</div>'; const maxVal = Math.max(...bars.map(b => b.value), 1); const chartHeight = 120; return `<div class="chart-bars chart-fade">${bars.map(b=>{const h=b.value?Math.max((b.value/maxVal)*chartHeight,4):3;return`<div class="chart-bar-wrapper" onclick="toggleChartTooltip(this)" data-label="${b.label}" data-value="${formatCurrencyDisplay(b.value)}"><div class="chart-bar-tooltip">${b.label}<br>${formatCurrencyDisplay(b.value)}</div><div class="chart-bar-fill" style="height:${h}px;"></div><div class="chart-bar-label">${b.shortLabel||b.label}</div></div>`}).join('')}</div>`; }
         function toggleChartTooltip(el) { const wasActive = el.classList.contains('active'); document.querySelectorAll('.chart-bar-wrapper.active').forEach(w => w.classList.remove('active')); if (!wasActive) el.classList.add('active'); }
@@ -828,8 +1153,7 @@
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').then(registration => { console.log('Service Worker registered with scope:', registration.scope); }).catch(error => { console.log('Service Worker registration failed:', error); }); }); }
         window.addEventListener('pageshow', checkBankReturn);
         document.addEventListener('visibilitychange', checkBankReturn);
-        init();
-        setTimeout(checkBankReturn, 500);
+        initializePocketSaveAuth();
     </script>
     <div class="modal-overlay" id="bankLinkConfirmOverlay" style="display:none;">
         <div class="modal">
