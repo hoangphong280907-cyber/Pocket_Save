@@ -697,6 +697,7 @@
         let initializedUserId = null;
         let authInitializationReady = false;
         let authEventDuringInitialization = null;
+        let authPasswordRecoveryPending = false;
 
         function setAuthStatus(message, kind) {
             const status = document.getElementById('authStatus');
@@ -751,7 +752,7 @@
         async function signOutPocketSave() {
             if (!pocketSupabase) return;
             const { error } = await pocketSupabase.auth.signOut();
-            if (error) setAuthStatus('Không thể đăng xuất lúc này: ' + error.message, 'error');
+            if (error) showToast('Không thể đăng xuất lúc này. Hãy thử lại.');
         }
 
         async function handlePocketSaveLogin(event) {
@@ -809,6 +810,7 @@
             const { error } = await pocketSupabase.auth.updateUser({ password });
             setAuthFormBusy('authUpdateForm', false);
             if (error) return setAuthStatus('Không thể cập nhật mật khẩu: ' + error.message, 'error');
+            authPasswordRecoveryPending = false;
             await pocketSupabase.auth.signOut();
             showAuthView('login');
             setAuthStatus('Đã cập nhật mật khẩu. Hãy đăng nhập bằng mật khẩu mới.', 'success');
@@ -828,6 +830,7 @@
 
         function handleAuthStateChange(event, session) {
             if (event === 'PASSWORD_RECOVERY') {
+                authPasswordRecoveryPending = true;
                 lockPocketSaveApp();
                 showAuthView('update');
                 setAuthStatus('Tạo mật khẩu mới cho tài khoản của bạn.', 'info');
@@ -854,11 +857,18 @@
             pocketSupabase.auth.onAuthStateChange(handleAuthStateChange);
             const { data, error } = await pocketSupabase.auth.getSession();
             if (error) {
+                authInitializationReady = true;
                 lockPocketSaveApp();
                 setAuthStatus('Không thể kiểm tra phiên đăng nhập: ' + error.message, 'error');
                 return;
             }
             authInitializationReady = true;
+            if (authPasswordRecoveryPending) {
+                lockPocketSaveApp();
+                showAuthView('update');
+                setAuthStatus('Tạo mật khẩu mới cho tài khoản của bạn.', 'info');
+                return;
+            }
             const session = authEventDuringInitialization ? authEventDuringInitialization.session : data.session;
             if (session && session.user) enterPocketSaveApp(session.user);
             else {
