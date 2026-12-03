@@ -528,7 +528,7 @@
                             <label for="profileAccountName">Tên chủ tài khoản (đúng như ngân hàng)</label>
                             <input id="profileAccountName" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: NGUYEN VAN A" required>
                         </div>
-                        <div class="profile-security-note">Hồ sơ được lưu trên bộ nhớ của trình duyệt ở thiết bị này. Không nhập mật khẩu ngân hàng, mã PIN, OTP hoặc thông tin đăng nhập. Khi mở luồng chuyển khoản, thông tin người nhận và số tiền sẽ được gửi tới dịch vụ VietQR Deeplink để tạo liên kết mở ứng dụng ngân hàng.</div>
+                        <div class="profile-security-note">Hồ sơ được lưu trong localStorage trên thiết bị này và không được mã hóa riêng bởi Pocket Save; không dùng trên thiết bị công cộng. Không nhập mật khẩu ngân hàng, mã PIN, OTP hoặc thông tin đăng nhập. Khi mở luồng chuyển khoản, tên ngân hàng, số tài khoản, tên chủ tài khoản, số tiền và nội dung chuyển khoản sẽ được gửi tới dịch vụ VietQR Deeplink để tạo liên kết mở ứng dụng ngân hàng.</div>
                         <div class="profile-actions">
                             <button class="btn btn-outline" type="button" onclick="switchPage('home')">Quay lại</button>
                             <button class="btn btn-primary" type="submit">Lưu hồ sơ</button>
@@ -575,7 +575,7 @@
         function saveChallengeDataForDate(dk, data) { localStorage.setItem(`pocket_save_${dk}`, JSON.stringify(data)); }
         function deleteChallengeDataForDate(dk) { localStorage.removeItem(`pocket_save_${dk}`); }
         function loadChallengeData() { const r = localStorage.getItem(`pocket_save_${getTodayKey()}`); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
-        function loadAllChallengeData() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile') { const r = localStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
+        function loadAllChallengeData() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile' && k !== 'pocket_save_pending_bank_transfer') { const r = localStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
 
         function loadProfile() { try { const value = JSON.parse(localStorage.getItem('pocket_save_profile') || 'null'); return value && typeof value === 'object' ? value : null; } catch (e) { return null; } }
         function openProfilePage() { const profile = loadProfile(); $('profileFullName').value = profile?.fullName || ''; $('profileBank').value = profile?.bankCode || ''; $('profileAccountNumber').value = profile?.accountNumber || ''; $('profileAccountName').value = profile?.accountName || ''; switchPage('profile'); }
@@ -656,24 +656,24 @@
                 bn: profile.accountName,
                 url: returnUrl.toString()
             });
-            try { sessionStorage.setItem('pocket_save_bank_transfer_pending', JSON.stringify({ amount: currentTarget, date: getTodayKey() })); }
+            try { localStorage.setItem('pocket_save_pending_bank_transfer', JSON.stringify({ amount: currentTarget, date: getTodayKey() })); }
             catch (e) { showToast('Không thể lưu trạng thái quay lại. Bạn vẫn có thể mở ngân hàng bằng liên kết.'); }
             cancelBankLinkConfirm();
             window.location.href = 'https://dl.vietqr.io/pay?' + params.toString();
         }
         function checkBankReturn() {
             if (document.visibilityState !== 'visible') return;
-            const pending = sessionStorage.getItem('pocket_save_bank_transfer_pending');
+            const pending = localStorage.getItem('pocket_save_pending_bank_transfer');
             if (!pending) return;
             let details = null;
             try { details = JSON.parse(pending); } catch (e) {}
-            if (!details) { sessionStorage.removeItem('pocket_save_bank_transfer_pending'); return; }
+            if (!details) { localStorage.removeItem('pocket_save_pending_bank_transfer'); return; }
             const currentUrl = new URL(window.location.href);
             if (currentUrl.searchParams.has('bankReturn')) {
                 currentUrl.searchParams.delete('bankReturn');
                 history.replaceState({}, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
             }
-            sessionStorage.removeItem('pocket_save_bank_transfer_pending');
+            localStorage.removeItem('pocket_save_pending_bank_transfer');
             $('bankReturnAmount').textContent = 'Bạn định chuyển ' + formatCurrencyDisplay(details.amount) + '. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng; Pocket Save không thể tự xác minh tiền đã vào tài khoản.';
             $('bankReturnOverlay').style.display = 'flex';
         }
