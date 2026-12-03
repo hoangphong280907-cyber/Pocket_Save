@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <title>Pocket Save - Thói quen tiết kiệm mỗi ngày</title>
     <meta name="description" content="Pocket Save giúp bạn xây dựng thói quen tiết kiệm mỗi ngày một cách đơn giản và hiệu quả.">
     <meta name="theme-color" content="#2563EB">
@@ -72,9 +72,10 @@
             --envelope-border: #475569;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+        *::-webkit-scrollbar { display: none; width: 0; height: 0; }
         html { -webkit-tap-highlight-color: transparent; }
-        body { -webkit-tap-highlight-color: transparent; }
+        body { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
 
         .card, .card-title, .card-subtitle, .btn, .stat-card, .stat-card .stat-title, .stat-card .stat-value, .stat-card .stat-desc,
         .goal-card-item, .goal-card-item .gci-name, .insight-card, .insight-card .insight-value, .insight-card .insight-label,
@@ -116,6 +117,9 @@
         .header .date-info .day-name { font-weight: 600; color: var(--text); }
         .theme-toggle { background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px 8px; transition: transform 0.3s ease; -webkit-tap-highlight-color: transparent; }
         .theme-toggle:active { transform: scale(0.85); }
+        .profile-toggle { background: none; border: none; font-size: 20px; cursor: pointer; padding: 4px 8px; color: var(--secondary); transition: color 0.2s ease, transform 0.2s ease; -webkit-tap-highlight-color: transparent; }
+        .profile-toggle:active { transform: scale(0.9); }
+        .profile-toggle.active { color: var(--primary); }
 
         .page { animation: pageFadeIn 0.25s ease; }
         @keyframes pageFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -363,6 +367,30 @@
         .nav-fab .nav-icon { width: 52px; height: 52px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4); transition: all 0.25s ease; }
         .nav-fab:active .nav-icon { transform: scale(0.9); }
 
+
+        .challenge-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 18px; width: 100%; }
+        .challenge-actions .btn { max-width: none; min-width: 0; padding: 12px 10px; font-size: 13px; }
+        .profile-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+        .profile-intro { color: var(--secondary); font-size: 12px; line-height: 1.55; margin-bottom: 16px; }
+        .profile-field { margin-bottom: 13px; }
+        .profile-field label { display: block; margin-bottom: 6px; color: var(--secondary); font-size: 12px; font-weight: 700; }
+        .profile-field input, .profile-field select { width: 100%; min-height: 46px; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px; background: var(--input-bg); color: var(--text); font: 500 14px var(--font); outline: none; }
+        .profile-field input:focus, .profile-field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        .profile-security-note { padding: 11px 12px; border-radius: 10px; background: var(--surface); color: var(--secondary); font-size: 11px; line-height: 1.55; margin: 14px 0; }
+        .profile-actions { display: flex; gap: 9px; margin-top: 14px; }
+        .profile-actions .btn { flex: 1; max-width: none; padding: 11px 9px; font-size: 13px; }
+        .profile-delete { width: 100%; margin-top: 12px; border: none; background: transparent; color: var(--danger); padding: 9px; font: 600 12px var(--font); cursor: pointer; }
+        .app-toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; z-index: 250; width: max-content; max-width: calc(100vw - 32px); padding: 10px 14px; border-radius: 12px; background: var(--tooltip-bg); color: var(--tooltip-text); box-shadow: var(--shadow-lg); font-size: 12px; line-height: 1.4; text-align: center; transition: opacity 0.18s ease, transform 0.18s ease; }
+        .app-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+        .bank-confirm-details { padding: 12px; margin: 12px 0; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.6; text-align: left; overflow-wrap: anywhere; }
+        @media (max-width: 360px) {
+            .challenge-actions { gap: 7px; }
+            .challenge-actions .btn { padding: 10px 6px; font-size: 11px; }
+            .profile-card { padding: 14px; }
+            .profile-actions { gap: 7px; }
+            .profile-actions .btn { font-size: 12px; }
+        }
+
         .btn:focus-visible, .nav-item:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .month-selector:focus-visible, .search-input:focus-visible, .chart-tab:focus-visible, .emoji-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
         .goal-card-item:focus-visible, .stat-card:focus-visible, .insight-card:focus-visible, .journal-record:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--radius); }
 
@@ -431,10 +459,10 @@
 </head>
   <body>
     <div class="app-container" id="appContainer">
-        <div class="header"><div style="display:flex;justify-content:space-between;align-items:center;"><button class="theme-toggle" onclick="toggleTheme()" aria-label="Đổi giao diện">🌙</button><h1>Pocket Save</h1><div style="width:40px;"></div></div><div class="date-info"><span class="day-name" id="dayName"></span> — <span id="dateString"></span></div></div>
+        <div class="header"><div style="display:flex;justify-content:space-between;align-items:center;"><button class="theme-toggle" onclick="toggleTheme()" aria-label="Đổi giao diện">🌙</button><h1>Pocket Save</h1><button class="profile-toggle" id="profileToggle" onclick="openProfilePage()" aria-label="Hồ sơ và tài khoản ngân hàng">👤</button></div><div class="date-info"><span class="day-name" id="dayName"></span> — <span id="dateString"></span></div></div>
         <div id="mainContentArea">
             <div class="page" id="pageHome">
-                <div class="card" id="mainCard"><div id="initialState"><div class="card-title">Thử thách tiết kiệm hôm nay</div><div class="card-subtitle">Mở phong bì để khám phá mục tiêu tiết kiệm hôm nay.</div><div class="envelope-wrapper" onclick="openEnvelope()"><div class="envelope"><div class="envelope-flap" id="envelopeFlap"></div><div class="envelope-seal" id="envelopeSeal"></div><div class="envelope-letter" id="envelopeLetter"><span class="envelope-letter-text">Tiết kiệm</span></div><div class="envelope-body"></div></div></div><button class="btn btn-primary" onclick="openEnvelope()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13L2 4"/></svg>Mở thử thách hôm nay</button></div><div id="targetState" style="display:none;"><div class="target-display"><div class="target-label">Mục tiêu hôm nay</div><div class="target-amount" id="targetAmountDisplay"></div><div class="target-currency">VNĐ</div></div><button class="btn btn-success" style="margin-top:16px;" onclick="openCompleteModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Đánh dấu hoàn thành</button></div><div id="completedState" style="display:none;"><div class="completed-display"><div class="completed-row"><span class="completed-label">Mục tiêu hôm nay</span><span class="completed-value" id="completedTarget"></span></div><div class="completed-row"><span class="completed-label">Đã tiết kiệm</span><span class="completed-value" id="completedSaved"></span></div><div id="completedBadge"></div></div></div></div>
+                <div class="card" id="mainCard"><div id="initialState"><div class="card-title">Thử thách tiết kiệm hôm nay</div><div class="card-subtitle">Mở phong bì để khám phá mục tiêu tiết kiệm hôm nay.</div><div class="envelope-wrapper" onclick="openEnvelope()"><div class="envelope"><div class="envelope-flap" id="envelopeFlap"></div><div class="envelope-seal" id="envelopeSeal"></div><div class="envelope-letter" id="envelopeLetter"><span class="envelope-letter-text">Tiết kiệm</span></div><div class="envelope-body"></div></div></div><button class="btn btn-primary" onclick="openEnvelope()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4L12 13L2 4"/></svg>Mở thử thách hôm nay</button></div><div id="targetState" style="display:none;"><div class="target-display"><div class="target-label">Mục tiêu hôm nay</div><div class="target-amount" id="targetAmountDisplay"></div><div class="target-currency">VNĐ</div></div><div class="challenge-actions"><button class="btn btn-outline" type="button" onclick="deferSaving()">Để lát nữa</button><button class="btn btn-success" type="button" onclick="startBankSaving()">Tiết kiệm ngay</button></div></div><div id="completedState" style="display:none;"><div class="completed-display"><div class="completed-row"><span class="completed-label">Mục tiêu hôm nay</span><span class="completed-value" id="completedTarget"></span></div><div class="completed-row"><span class="completed-label">Đã tiết kiệm</span><span class="completed-value" id="completedSaved"></span></div><div id="completedBadge"></div></div></div></div>
                 <div id="dashboardOverview"><div class="section-header"><span class="section-icon">📊</span><span class="section-title">Tổng quan</span></div><div class="section-subtitle">Thống kê hành trình tiết kiệm của bạn</div><div class="stats-grid"><div class="stat-card"><div class="stat-icon">💰</div><div class="stat-title">Tổng tiết kiệm</div><div class="stat-value" id="statTotalSaved">0 VNĐ</div><div class="stat-desc">Tổng số tiền đã tiết kiệm được</div></div><div class="stat-card"><div class="stat-icon">📅</div><div class="stat-title">Số ngày đã tiết kiệm</div><div class="stat-value" id="statTotalDays">0 ngày</div><div class="stat-desc">Tổng số ngày hoàn thành thử thách</div></div><div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-title">Mục tiêu hôm nay</div><div class="stat-value" id="statTodayTarget" style="font-size:15px;">Chưa thiết lập</div><div class="stat-desc">Mục tiêu tiết kiệm trong ngày</div></div><div class="stat-card"><div class="stat-icon">📈</div><div class="stat-title">Tỷ lệ hoàn thành</div><div class="stat-value" id="statCompletionRate">0%</div><div class="stat-desc">Số ngày hoàn thành / tổng số ngày</div></div></div></div>
                 <div class="motivational-text" id="motivationalText" style="margin-top:8px;"></div>
                 <div style="margin-top:8px;"><div class="section-header"><span class="section-icon">🕐</span><span class="section-title">Hoạt động gần đây</span></div><div id="recentActivity" style="background:var(--card);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow-sm);border:1px solid var(--border);"></div></div>
@@ -442,6 +470,73 @@
             <div class="page" id="pageGoals" style="display:none;"><div id="goalsPageContent"><div class="section-header"><span class="section-icon">🎯</span><span class="section-title">Mục tiêu tiết kiệm</span></div><div class="section-subtitle">Theo dõi tiến độ các mục tiêu dài hạn của bạn</div><div class="goals-list" id="goalsList"></div></div><div id="goalDetailContainer" style="display:none;"></div></div>
             <div class="page" id="pageJournal" style="display:none;"><div class="section-header"><span class="section-icon">📖</span><span class="section-title">Nhật ký tiết kiệm</span></div><div class="section-subtitle">Theo dõi hành trình tiết kiệm của bạn theo từng ngày</div><div class="journal-summary" id="journalSummary"><div class="journal-summary-item"><div class="js-label">Đã lưu</div><div class="js-value" id="jsDaysCount">0 ngày</div></div><div class="journal-summary-item"><div class="js-label">Tổng tiết kiệm</div><div class="js-value" id="jsTotalSaved">0 VNĐ</div></div><div class="journal-summary-item"><div class="js-label">Trung bình</div><div class="js-value" id="jsAverage">0 VNĐ/ngày</div></div></div><div class="journal-controls"><button class="month-selector" id="monthSelectorBtn" onclick="openMonthPicker()"><span id="monthSelectorLabel">Tất cả tháng</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="hidden" id="monthSelectorValue" value=""><input type="text" class="search-input" id="searchInput" placeholder="Tìm theo ngày..." oninput="renderJournalRecords()"></div><div class="journal-records" id="journalRecords"></div></div>
             <div class="page" id="pageAnalytics" style="display:none;"><div class="section-header"><span class="section-icon">📊</span><span class="section-title">Phân tích</span></div><div class="section-subtitle">Thông tin chi tiết về thói quen tiết kiệm của bạn</div><div id="analyticsContent"></div><div style="margin-top:12px;"><div class="section-header"><span class="section-icon">💡</span><span class="section-title">Thống kê nhanh</span></div><div class="insights-grid"><div class="insight-card"><div class="insight-icon">🏆</div><div class="insight-value" id="insightHighest">—</div><div class="insight-label">Khoản tiết kiệm lớn nhất</div></div><div class="insight-card"><div class="insight-icon">📊</div><div class="insight-value" id="insightAverage">—</div><div class="insight-label">Trung bình mỗi ngày</div></div><div class="insight-card"><div class="insight-icon">📆</div><div class="insight-value" id="insightFirstDay">—</div><div class="insight-label">Ngày bắt đầu</div></div></div></div></div>
+
+            <div class="page" id="pageProfile" style="display:none;">
+                <div class="section-header"><span class="section-icon">👤</span><span class="section-title">Hồ sơ & tài khoản ngân hàng</span></div>
+                <div class="section-subtitle">Thiết lập một lần để mở ứng dụng ngân hàng ngay từ thử thách tiết kiệm.</div>
+                <div class="profile-card">
+                    <p class="profile-intro">Nhập thông tin người dùng và tài khoản nhận tiền của chính bạn. Đây là hồ sơ trên thiết bị, chưa phải hệ thống đăng nhập hay tài khoản đám mây.</p>
+                    <form id="profileForm" onsubmit="event.preventDefault(); saveProfile();">
+                        <div class="profile-field">
+                            <label for="profileFullName">Họ và tên</label>
+                            <input id="profileFullName" type="text" maxlength="80" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn A" required>
+                        </div>
+                        <div class="profile-field">
+                            <label for="profileBank">Ngân hàng</label>
+                            <select id="profileBank" required>
+                                <option value="">Chọn ngân hàng đang sử dụng</option>
+                                <option value="icb" data-app="icb">VietinBank iPay</option>
+                                <option value="bidv" data-app="bidv">BIDV SmartBanking</option>
+                                <option value="ocb" data-app="ocb">OCB OMNI</option>
+                                <option value="acb" data-app="acb">ACB ONE</option>
+                                <option value="mb" data-app="mb">MB Bank</option>
+                                <option value="vcb" data-app="vcb">Vietcombank Digibank</option>
+                                <option value="tcb" data-app="tcb">Techcombank Mobile</option>
+                                <option value="vpb" data-app="vpb">VPBank NEO</option>
+                                <option value="vib" data-app="vib-2">MyVIB</option>
+                                <option value="shb" data-app="shb">SHB SAHA</option>
+                                <option value="lpb" data-app="lpb">LPBank</option>
+                                <option value="seab" data-app="seab">SeAMobile</option>
+                                <option value="scb" data-app="scb">SCB Mobile Banking</option>
+                                <option value="cake" data-app="cake">CAKE</option>
+                                <option value="hdb" data-app="hdb">HDBank</option>
+                                <option value="vba" data-app="vba">Agribank Plus</option>
+                                <option value="tpb" data-app="tpb">TPBank Mobile</option>
+                                <option value="timo" data-app="timo">Timo</option>
+                                <option value="shbvn" data-app="shbvn">Shinhan SOL Việt Nam</option>
+                                <option value="nab" data-app="nab">Nam A Bank</option>
+                                <option value="abb" data-app="abb">ABBank</option>
+                                <option value="eib" data-app="eib">Eximbank EDigi</option>
+                                <option value="coopbank" data-app="coopbank">Co-opBank Mobile Banking</option>
+                                <option value="pvcb" data-app="pvcb">PVConnect</option>
+                                <option value="wvn" data-app="wvn">Woori WON Vietnam</option>
+                                <option value="klb" data-app="klb">KienlongBank Plus</option>
+                                <option value="bvb" data-app="bvb">BAOVIET Smart</option>
+                                <option value="vab" data-app="vab">Vietbank Digital Plus</option>
+                                <option value="ncb" data-app="ncb">NCB iziMobile</option>
+                                <option value="mbv" data-app="mbv">MBV Bank</option>
+                                <option value="pbvn" data-app="pbvn">PB engage VN</option>
+                                <option value="sgicb" data-app="sgicb">SAIGONBANK Smart Banking</option>
+                                <option value="cimb" data-app="cimb">Octo by CIMB Vietnam</option>
+                            </select>
+                        </div>
+                        <div class="profile-field">
+                            <label for="profileAccountNumber">Số tài khoản nhận tiền</label>
+                            <input id="profileAccountNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Nhập số tài khoản" required>
+                        </div>
+                        <div class="profile-field">
+                            <label for="profileAccountName">Tên chủ tài khoản (đúng như ngân hàng)</label>
+                            <input id="profileAccountName" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: NGUYEN VAN A" required>
+                        </div>
+                        <div class="profile-security-note">Hồ sơ được lưu trong localStorage trên thiết bị này và không được mã hóa riêng bởi Pocket Save; không dùng trên thiết bị công cộng. Không nhập mật khẩu ngân hàng, mã PIN, OTP hoặc thông tin đăng nhập. Khi mở luồng chuyển khoản, tên ngân hàng, số tài khoản, tên chủ tài khoản, số tiền và nội dung chuyển khoản sẽ được gửi tới dịch vụ VietQR Deeplink để tạo liên kết mở ứng dụng ngân hàng.</div>
+                        <div class="profile-actions">
+                            <button class="btn btn-outline" type="button" onclick="switchPage('home')">Quay lại</button>
+                            <button class="btn btn-primary" type="submit">Lưu hồ sơ</button>
+                        </div>
+                        <button class="profile-delete" type="button" onclick="deleteProfile()">Xóa hồ sơ ngân hàng khỏi thiết bị</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
     <nav class="bottom-nav" id="bottomNav"><button class="nav-item active" data-page="home" onclick="switchPage('home')"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button><button class="nav-item" data-page="goals" onclick="switchPage('goals')"><span class="nav-icon">🎯</span><span class="nav-label">Goals</span></button><button class="nav-item nav-fab" onclick="openAddGoalSheet()"><span class="nav-icon">＋</span></button><button class="nav-item" data-page="journal" onclick="switchPage('journal')"><span class="nav-icon">📖</span><span class="nav-label">Journal</span></button><button class="nav-item" data-page="analytics" onclick="switchPage('analytics')"><span class="nav-icon">📊</span><span class="nav-label">Analytics</span></button></nav>
@@ -480,14 +575,117 @@
         function saveChallengeDataForDate(dk, data) { localStorage.setItem(`pocket_save_${dk}`, JSON.stringify(data)); }
         function deleteChallengeDataForDate(dk) { localStorage.removeItem(`pocket_save_${dk}`); }
         function loadChallengeData() { const r = localStorage.getItem(`pocket_save_${getTodayKey()}`); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
-        function loadAllChallengeData() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals') { const r = localStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
+        function loadAllChallengeData() { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile' && k !== 'pocket_save_pending_bank_transfer') { const r = localStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
+
+        function loadProfile() { try { const value = JSON.parse(localStorage.getItem('pocket_save_profile') || 'null'); return value && typeof value === 'object' ? value : null; } catch (e) { return null; } }
+        function openProfilePage() { const profile = loadProfile(); $('profileFullName').value = profile?.fullName || ''; $('profileBank').value = profile?.bankCode || ''; $('profileAccountNumber').value = profile?.accountNumber || ''; $('profileAccountName').value = profile?.accountName || ''; switchPage('profile'); }
+        function saveProfile() {
+            const fullName = $('profileFullName').value.trim();
+            const bankSelect = $('profileBank');
+            const selectedBank = bankSelect.options[bankSelect.selectedIndex];
+            const bankCode = bankSelect.value;
+            const accountNumber = $('profileAccountNumber').value.trim().replace(/\s+/g, '');
+            const accountName = $('profileAccountName').value.trim().toUpperCase();
+            if (!fullName || !bankCode || !accountNumber || !accountName) { alert('Vui lòng điền đầy đủ thông tin hồ sơ và tài khoản ngân hàng.'); return; }
+            if (!/^[0-9]{5,24}$/.test(accountNumber)) { alert('Số tài khoản cần gồm 5–24 chữ số.'); $('profileAccountNumber').focus(); return; }
+            if (!selectedBank || !selectedBank.dataset.app) { alert('Ngân hàng đã chọn chưa có cấu hình Deeplink.'); return; }
+            const profile = { fullName, bankCode, bankAppCode: selectedBank.dataset.app, bankName: selectedBank.textContent.trim(), accountNumber, accountName, updatedAt: new Date().toISOString() };
+            try { localStorage.setItem('pocket_save_profile', JSON.stringify(profile)); }
+            catch (e) { alert('Không thể lưu hồ sơ trên thiết bị này.'); return; }
+            showToast('Đã lưu hồ sơ ngân hàng trên thiết bị này.');
+            switchPage('home');
+        }
+        function deleteProfile() {
+            if (!confirm('Xóa họ tên và thông tin tài khoản ngân hàng đã lưu trên thiết bị này?')) return;
+            localStorage.removeItem('pocket_save_profile');
+            $('profileForm').reset();
+            showToast('Đã xóa hồ sơ ngân hàng.');
+            switchPage('home');
+        }
+        let toastTimeout = null;
+        function showToast(message) {
+            let toast = document.getElementById('appToast');
+            if (!toast) { toast = document.createElement('div'); toast.id = 'appToast'; toast.className = 'app-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); document.body.appendChild(toast); }
+            toast.textContent = message;
+            toast.classList.add('visible');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('visible'), 2400);
+        }
+        let uiAudioContext = null;
+        function playUiClick() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!uiAudioContext) uiAudioContext = new AudioContextClass();
+                if (uiAudioContext.state === 'suspended') uiAudioContext.resume();
+                const now = uiAudioContext.currentTime;
+                const oscillator = uiAudioContext.createOscillator();
+                const gain = uiAudioContext.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(760, now);
+                gain.gain.setValueAtTime(0.012, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+                oscillator.connect(gain);
+                gain.connect(uiAudioContext.destination);
+                oscillator.start(now);
+                oscillator.stop(now + 0.05);
+            } catch (e) { /* Audio is optional; never block button actions. */ }
+        }
+        function deferSaving() {
+            const challenge = loadChallengeData();
+            if (challenge && !challenge.completed) { challenge.deferred = true; saveChallengeData(challenge); }
+            showToast('Đã để thử thách sang một bên. Bạn có thể quay lại bất cứ lúc nào.');
+        }
+        function startBankSaving() {
+            const profile = loadProfile();
+            if (!profile) { openProfilePage(); showToast('Hãy thiết lập hồ sơ ngân hàng trước khi tiết kiệm ngay.'); return; }
+            $('bankConfirmSummary').textContent = formatCurrencyDisplay(currentTarget) + ' • ' + profile.bankName + ' • ' + profile.accountNumber + ' • ' + profile.accountName;
+            $('bankLinkConfirmOverlay').style.display = 'flex';
+        }
+        function cancelBankLinkConfirm() { $('bankLinkConfirmOverlay').style.display = 'none'; }
+        function confirmBankTransferLaunch() {
+            const profile = loadProfile();
+            if (!profile || !currentTarget) { cancelBankLinkConfirm(); showToast('Không tìm thấy hồ sơ hoặc mục tiêu tiết kiệm hôm nay.'); return; }
+            const returnUrl = new URL(window.location.href);
+            returnUrl.searchParams.set('bankReturn', '1');
+            const params = new URLSearchParams({
+                app: profile.bankAppCode,
+                ba: profile.accountNumber + '@' + profile.bankCode,
+                am: String(Math.round(currentTarget)),
+                tn: 'POCKETSAVE-' + getTodayKey().replace(/-/g, ''),
+                bn: profile.accountName,
+                url: returnUrl.toString()
+            });
+            try { localStorage.setItem('pocket_save_pending_bank_transfer', JSON.stringify({ amount: currentTarget, date: getTodayKey() })); }
+            catch (e) { showToast('Không thể lưu trạng thái quay lại. Bạn vẫn có thể mở ngân hàng bằng liên kết.'); }
+            cancelBankLinkConfirm();
+            window.location.href = 'https://dl.vietqr.io/pay?' + params.toString();
+        }
+        function checkBankReturn() {
+            if (document.visibilityState !== 'visible') return;
+            const pending = localStorage.getItem('pocket_save_pending_bank_transfer');
+            if (!pending) return;
+            let details = null;
+            try { details = JSON.parse(pending); } catch (e) {}
+            if (!details) { localStorage.removeItem('pocket_save_pending_bank_transfer'); return; }
+            const currentUrl = new URL(window.location.href);
+            if (currentUrl.searchParams.has('bankReturn')) {
+                currentUrl.searchParams.delete('bankReturn');
+                history.replaceState({}, '', currentUrl.pathname + currentUrl.search + currentUrl.hash);
+            }
+            localStorage.removeItem('pocket_save_pending_bank_transfer');
+            $('bankReturnAmount').textContent = 'Bạn định chuyển ' + formatCurrencyDisplay(details.amount) + '. Hãy kiểm tra giao dịch trong ứng dụng ngân hàng; Pocket Save không thể tự xác minh tiền đã vào tài khoản.';
+            $('bankReturnOverlay').style.display = 'flex';
+        }
+        function dismissBankReturn() { $('bankReturnOverlay').style.display = 'none'; }
+        function confirmBankReturn() { $('bankReturnOverlay').style.display = 'none'; openCompleteModal(); }
 
         function getTheme() { return localStorage.getItem('pocket_save_theme') || 'light'; }
         function setTheme(theme) { localStorage.setItem('pocket_save_theme', theme); applyTheme(theme); }
         function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); const toggleBtn = document.querySelector('.theme-toggle'); if (toggleBtn) toggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙'; }
         function toggleTheme() { const current = getTheme(); const next = current === 'dark' ? 'light' : 'dark'; setTheme(next); }
 
-        function switchPage(pageName) { document.querySelectorAll('.page').forEach(p => p.style.display = 'none'); const targetPage = document.getElementById('page' + pageName.charAt(0).toUpperCase() + pageName.slice(1)); if (targetPage) targetPage.style.display = 'block'; document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`); if (navItem) navItem.classList.add('active'); if (pageName === 'goals') renderGoals(); if (pageName === 'journal') { populateMonthPicker(); renderJournalRecords(); } if (pageName === 'analytics') renderAnalytics(); if (pageName === 'home') { updateDashboard(); renderRecentActivity(); } if (goalDetailContainer.style.display === 'block') closeGoalDetail(); }
+        function switchPage(pageName) { document.querySelectorAll('.page').forEach(p => p.style.display = 'none'); const targetPage = document.getElementById('page' + pageName.charAt(0).toUpperCase() + pageName.slice(1)); if (targetPage) targetPage.style.display = 'block'; document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); const navItem = document.querySelector(`.nav-item[data-page="${pageName}"]`); if (navItem) navItem.classList.add('active'); const profileToggle = document.getElementById('profileToggle'); if (profileToggle) profileToggle.classList.toggle('active', pageName === 'profile'); if (pageName === 'goals') renderGoals(); if (pageName === 'journal') { populateMonthPicker(); renderJournalRecords(); } if (pageName === 'analytics') renderAnalytics(); if (pageName === 'home') { updateDashboard(); renderRecentActivity(); } if (goalDetailContainer.style.display === 'block') closeGoalDetail(); }
         function renderRecentActivity() { const allData = loadAllChallengeData(); const recent = allData.filter(d => d.completed && d.savedAmount).slice(-3).reverse(); const container = document.getElementById('recentActivity'); if (!container) return; if (!recent.length) { container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--secondary);font-size:12px;">Chưa có hoạt động gần đây</div>'; return; } container.innerHTML = recent.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);"><span style="font-size:13px;color:var(--secondary);">📅 ${formatDateKey(r._dateKey)}</span><span style="font-size:14px;font-weight:700;color:var(--success);">+${formatCurrencyDisplay(r.savedAmount)}</span></div>`).join(''); }
 
         function openMonthPicker() { const all = loadAllChallengeData(); const months = new Set(); all.forEach(d => { if (d._dateKey) { const p = d._dateKey.split('-'); if (p.length >= 2) months.add(`${p[1]}/${p[0]}`); } }); const sorted = Array.from(months).sort((a, b) => { const [ma, ya] = a.split('/'); const [mb, yb] = b.split('/'); return (parseInt(yb) - parseInt(ya)) || (parseInt(mb) - parseInt(ma)); }); const mNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12']; const currentVal = document.getElementById('monthSelectorValue').value; let html = `<div class="month-picker-item${!currentVal?' selected':''}" onclick="selectMonth('')"><span>Tất cả tháng</span><span class="month-picker-check">✓</span></div>`; sorted.forEach(mk => { const [m, y] = mk.split('/'); html += `<div class="month-picker-item${currentVal===mk?' selected':''}" onclick="selectMonth('${mk}')"><span>${mNames[parseInt(m)-1]}/${y}</span><span class="month-picker-check">✓</span></div>`; }); document.getElementById('monthPickerList').innerHTML = html; document.getElementById('monthPickerOverlay').style.display = 'flex'; setTimeout(() => { const sel = document.querySelector('.month-picker-item.selected'); if (sel) sel.scrollIntoView({ block: 'center' }); }, 100); }
@@ -579,7 +777,7 @@
         function closeDeleteGoalModal() { deleteGoalModalOverlay.style.display = 'none'; }
         function confirmDeleteGoal() { const id = deleteGoalIdInput.value; if (!id) return; const el = document.getElementById(`goal-${id}`); if (el) el.classList.add('removing'); setTimeout(() => { const goals = getGoals().filter(g => g.id !== id); saveGoals(goals); closeDeleteGoalModal(); closeGoalDetail(); refreshAll(); }, 300); }
 
-        function openCompleteModal() { if (isCompleted) return; setMoneyInputValue(savedAmountInput, 0); savedNoteInput.value = ''; modalOverlay.style.display = 'flex'; setTimeout(() => savedAmountInput.focus(), 100); }
+        function openCompleteModal() { if (isCompleted) return; setMoneyInputValue(savedAmountInput, currentTarget || 0); savedNoteInput.value = ''; modalOverlay.style.display = 'flex'; setTimeout(() => savedAmountInput.focus(), 100); }
         function closeModal() { modalOverlay.style.display = 'none'; }
         function confirmSave() { const raw = getMoneyInputValue(savedAmountInput); if (!raw || raw < 0) { savedAmountInput.focus(); savedAmountInput.style.borderColor = '#EF4444'; setTimeout(() => savedAmountInput.style.borderColor = '#E5E7EB', 1500); return; } pendingSavingAmount = raw; pendingSavingNote = savedNoteInput.value.trim(); modalOverlay.style.display = 'none'; const goals = getGoals(); if (goals.length > 0) { openAllocationSheet(); } else { finalizeSaving(null); } }
         function openAllocationSheet() { const goals = getGoals(); if (!goals.length) { finalizeSaving(null); return; } allocationList.innerHTML = goals.map(g => { const pct = g.target ? Math.min(Math.round((g.currentSaved || 0) / g.target * 100), 100) : 0; return `<div class="allocation-item"><span class="al-emoji">${g.emoji||'🎯'}</span><div class="al-info"><div class="al-name">${g.name}</div><div class="al-progress-text">${formatCurrencyDisplay(g.currentSaved||0)} / ${formatCurrencyDisplay(g.target||0)} (${pct}%)</div></div><div class="al-input-wrapper"><input type="text" class="alloc-input" data-goal-id="${g.id}" placeholder="0" inputmode="numeric" autocomplete="off" oninput="handleAllocationInput(this)" value=""><span class="al-suffix">VNĐ</span></div></div>`; }).join(''); allocationSheetOverlay.style.display = 'flex'; updateAllocationSummary(); }
@@ -623,10 +821,36 @@
         deleteGoalModalOverlay.addEventListener('click', e => { if (e.target === deleteGoalModalOverlay) closeDeleteGoalModal(); });
         editModalOverlay.addEventListener('click', e => { if (e.target === editModalOverlay) closeEditModal(); });
         deleteModalOverlay.addEventListener('click', e => { if (e.target === deleteModalOverlay) closeDeleteModal(); });
-        document.addEventListener('click', () => { document.querySelectorAll('.gci-menu-dropdown').forEach(m => m.style.display = 'none'); if (activeDropdown) { activeDropdown.style.display = 'none'; activeDropdown = null; } });
+        document.addEventListener('click', e => { const pressedButton = e.target.closest('button:not(:disabled)'); if (pressedButton) playUiClick(); document.querySelectorAll('.gci-menu-dropdown').forEach(m => m.style.display = 'none'); if (activeDropdown) { activeDropdown.style.display = 'none'; activeDropdown = null; } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeAllocationSheet(); closeAddGoalSheet(); closeMonthPicker(); closeAddGoalModal(); closeDeleteGoalModal(); closeEditModal(); closeDeleteModal(); } if (e.key === 'Enter') { if (modalOverlay.style.display === 'flex') confirmSave(); if (editModalOverlay.style.display === 'flex') confirmEdit(); } });
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').then(registration => { console.log('Service Worker registered with scope:', registration.scope); }).catch(error => { console.log('Service Worker registration failed:', error); }); }); }
+        window.addEventListener('pageshow', checkBankReturn);
+        document.addEventListener('visibilitychange', checkBankReturn);
         init();
+        setTimeout(checkBankReturn, 500);
     </script>
+    <div class="modal-overlay" id="bankLinkConfirmOverlay" style="display:none;">
+        <div class="modal">
+            <h2>Mở ứng dụng ngân hàng?</h2>
+            <p>Pocket Save sẽ chuyển thông tin người nhận và số tiền qua dịch vụ VietQR Deeplink để thử mở ứng dụng ngân hàng. Việc mở app không xác nhận rằng tiền đã được chuyển.</p>
+            <div class="bank-confirm-details" id="bankConfirmSummary"></div>
+            <p style="font-size:11px;">Chỉ tiếp tục khi tên chủ tài khoản và số tài khoản chính xác. Tuyệt đối không nhập PIN, mật khẩu hoặc OTP vào Pocket Save.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" type="button" onclick="cancelBankLinkConfirm()">Hủy</button>
+                <button class="btn btn-primary" type="button" onclick="confirmBankTransferLaunch()">Tiếp tục</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="bankReturnOverlay" style="display:none;">
+        <div class="modal">
+            <h2>Bạn đã chuyển tiền chưa?</h2>
+            <p id="bankReturnAmount" style="font-size:13px;color:var(--secondary);">Hãy kiểm tra trong ứng dụng ngân hàng trước khi ghi nhận.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-outline" type="button" onclick="dismissBankReturn()">Chưa chuyển</button>
+                <button class="btn btn-primary" type="button" onclick="confirmBankReturn()">Đã chuyển tiền</button>
+            </div>
+        </div>
+    </div>
+
   </body>
   </html>
