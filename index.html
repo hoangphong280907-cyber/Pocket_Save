@@ -626,7 +626,7 @@
     <div class="modal-overlay" id="editModalOverlay" style="display:none;"><div class="modal"><h2>Chỉnh sửa khoản tiết kiệm</h2><p id="editModalDate" style="font-size:13px;color:var(--secondary);margin-bottom:12px;"></p><div class="currency-input-wrapper"><input type="text" id="editAmountInput" placeholder="Nhập số tiền mới..." inputmode="numeric" autocomplete="off" spellcheck="false" oninput="handleMoneyInput(this)"><span class="currency-suffix">VNĐ</span></div><div class="money-words" id="editAmountWords"></div><div class="validation-msg" id="editAmountValidation"></div><textarea id="editNoteInput" placeholder="Ghi chú..." style="margin-top:8px;"></textarea><div class="modal-buttons"><button class="btn btn-outline" onclick="closeEditModal()">Huỷ</button><button class="btn btn-primary" onclick="confirmEdit()">Lưu thay đổi</button></div></div></div>
     <div class="modal-overlay" id="deleteModalOverlay" style="display:none;"><div class="modal"><h2>Xác nhận xóa</h2><p>Nếu xóa, dữ liệu sẽ không thể khôi phục.</p><div class="modal-buttons"><button class="btn btn-outline" onclick="closeDeleteModal()">Huỷ</button><button class="btn btn-danger" onclick="confirmDelete()">Xóa</button></div></div></div>
    
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" crossorigin="anonymous"></script>
     <script> 
 
         const POCKET_SAVE_SUPABASE_URL = 'https://tfqtbhdymjrrnyvdljni.supabase.co';
