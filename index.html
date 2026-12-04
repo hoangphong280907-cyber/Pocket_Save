@@ -548,13 +548,13 @@
             }
             .bottom-nav .nav-fab .nav-icon {
                 box-sizing: border-box;
-                flex: 0 0 38px;
-                width: 38px;
-                min-width: 38px;
-                max-width: 38px;
-                height: 38px;
-                min-height: 38px;
-                max-height: 38px;
+                flex: 0 0 46px;
+                width: 46px;
+                min-width: 46px;
+                max-width: 46px;
+                height: 46px;
+                min-height: 46px;
+                max-height: 46px;
                 padding: 0;
                 margin: 0;
                 font-size: 18px;
@@ -562,15 +562,21 @@
                 transform: none;
             }
         }
+        .dropdown-menu.is-portaled {
+            position: fixed;
+            z-index: 1000;
+            right: auto;
+        }
+
         @media (max-width: 380px) {
             .bottom-nav .nav-fab .nav-icon {
-                flex-basis: 28px;
-                width: 28px;
-                min-width: 28px;
-                max-width: 28px;
-                height: 28px;
-                min-height: 28px;
-                max-height: 28px;
+                flex-basis: 42px;
+                width: 42px;
+                min-width: 42px;
+                max-width: 42px;
+                height: 42px;
+                min-height: 42px;
+                max-height: 42px;
                 font-size: 16px;
             }
         }
@@ -1214,12 +1220,54 @@
 
         function getFilteredRecords() { const all = loadAllChallengeData(); const selMonth = document.getElementById('monthSelectorValue').value; const search = searchInput.value.trim().toLowerCase(); let filtered = all; if (selMonth) filtered = filtered.filter(d => { const p = d._dateKey.split('-'); if (p.length >= 2) return `${p[1]}/${p[0]}` === selMonth; return false; }); if (search) filtered = filtered.filter(d => formatDateKey(d._dateKey).toLowerCase().includes(search)); filtered.sort((a, b) => b._dateKey.localeCompare(a._dateKey)); return filtered; }
         function updateJournalSummary(filtered) { const completed = filtered.filter(d => d.completed && d.savedAmount); const total = completed.reduce((s, d) => s + (d.savedAmount || 0), 0); const avg = completed.length ? Math.round(total / completed.length) : 0; jsDaysCount.textContent = completed.length + ' ngày'; jsTotalSaved.textContent = formatCurrencyDisplay(total); jsAverage.textContent = formatCurrencyDisplay(avg) + '/ngày'; }
-        function renderJournalRecords() { const filtered = getFilteredRecords(); updateJournalSummary(filtered); activeDropdown = null; if (!filtered.length) { journalRecords.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Chưa có dữ liệu tiết kiệm.</div><div class="empty-desc">Hãy bắt đầu với khoản tiết kiệm đầu tiên của bạn.</div></div>'; return; } journalRecords.innerHTML = filtered.map(r => { const df = formatDateKey(r._dateKey); const tgt = r.target || 0; const sv = r.savedAmount || 0; const reached = r.completed && sv >= tgt; const bc = reached ? 'success' : 'recorded'; const bt = reached ? '✅ Đạt mục tiêu' : '💙 Đã ghi nhận'; const hasAllocation = r.allocation && r.allocation.length > 0; const goal = !hasAllocation && r.goalId ? getGoalById(r.goalId) : null; let allocationHTML = ''; if (hasAllocation) { const goals = getGoals(); allocationHTML = '<div class="jr-allocation"><div class="jra-title">📋 Đã phân bổ</div>' + r.allocation.map(a => { const g = getGoalById(a.goalId); return g ? `<div class="jra-item"><span>${g.emoji||'🎯'} ${g.name}</span><span>${formatCurrencyDisplay(a.amount)}</span></div>` : ''; }).join('') + '</div>'; } return `<div class="journal-record" id="record-${r._dateKey}"><div class="jr-header"><span class="jr-date">📅 ${df}</span><button class="jr-menu-btn" onclick="toggleDropdown(event,'${r._dateKey}')">⋮</button></div><div class="jr-row"><span class="jr-label">Mục tiêu</span><span class="jr-value">${formatCurrencyDisplay(tgt)}</span></div>${r.completed?`<div class="jr-row"><span class="jr-label">Đã tiết kiệm</span><span class="jr-value">${formatCurrencyDisplay(sv)}</span></div>`:''}${goal?`<div class="jr-row"><span class="jr-label">Mục tiêu dài hạn</span><span class="jr-value">${goal.emoji||'🎯'} ${goal.name}</span></div>`:''}${allocationHTML}${r.note?`<div class="jr-note">📝 ${r.note}</div>`:''}${r.completed?`<span class="jr-badge ${bc}">${bt}</span>`:'<span style="font-size:10px;color:var(--secondary);">Chưa hoàn thành</span>'}<div class="dropdown-menu" id="dropdown-${r._dateKey}" style="display:none;"><button onclick="openEditModal('${r._dateKey}')">✏️ Chỉnh sửa</button><button class="danger" onclick="openDeleteModal('${r._dateKey}')">🗑️ Xóa</button></div></div>`; }).join(''); }
-        function toggleDropdown(e, dk) { e.stopPropagation(); const dd = document.getElementById(`dropdown-${dk}`); if (activeDropdown && activeDropdown !== dd) activeDropdown.style.display = 'none'; if (dd.style.display === 'none' || !dd.style.display) { dd.style.display = 'block'; activeDropdown = dd; } else { dd.style.display = 'none'; activeDropdown = null; } }
-        function openEditModal(dk) { activeDropdown = null; editingDateKey = dk; const r = appStorage.getItem(`pocket_save_${dk}`); if (!r) return; try { const d = JSON.parse(r); setMoneyInputValue(editAmountInput, d.savedAmount || 0); editNoteInput.value = d.note || ''; editModalDate.textContent = `Ngày: ${formatDateKey(dk)} — Mục tiêu: ${formatCurrencyDisplay(d.target||0)}`; editModalOverlay.style.display = 'flex'; setTimeout(() => editAmountInput.focus(), 100); } catch (e) {} }
+        function renderJournalRecords() { const filtered = getFilteredRecords(); updateJournalSummary(filtered); closeActiveDropdown(); if (!filtered.length) { journalRecords.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Chưa có dữ liệu tiết kiệm.</div><div class="empty-desc">Hãy bắt đầu với khoản tiết kiệm đầu tiên của bạn.</div></div>'; return; } journalRecords.innerHTML = filtered.map(r => { const df = formatDateKey(r._dateKey); const tgt = r.target || 0; const sv = r.savedAmount || 0; const reached = r.completed && sv >= tgt; const bc = reached ? 'success' : 'recorded'; const bt = reached ? '✅ Đạt mục tiêu' : '💙 Đã ghi nhận'; const hasAllocation = r.allocation && r.allocation.length > 0; const goal = !hasAllocation && r.goalId ? getGoalById(r.goalId) : null; let allocationHTML = ''; if (hasAllocation) { const goals = getGoals(); allocationHTML = '<div class="jr-allocation"><div class="jra-title">📋 Đã phân bổ</div>' + r.allocation.map(a => { const g = getGoalById(a.goalId); return g ? `<div class="jra-item"><span>${g.emoji||'🎯'} ${g.name}</span><span>${formatCurrencyDisplay(a.amount)}</span></div>` : ''; }).join('') + '</div>'; } return `<div class="journal-record" id="record-${r._dateKey}"><div class="jr-header"><span class="jr-date">📅 ${df}</span><button class="jr-menu-btn" onclick="toggleDropdown(event,'${r._dateKey}')">⋮</button></div><div class="jr-row"><span class="jr-label">Mục tiêu</span><span class="jr-value">${formatCurrencyDisplay(tgt)}</span></div>${r.completed?`<div class="jr-row"><span class="jr-label">Đã tiết kiệm</span><span class="jr-value">${formatCurrencyDisplay(sv)}</span></div>`:''}${goal?`<div class="jr-row"><span class="jr-label">Mục tiêu dài hạn</span><span class="jr-value">${goal.emoji||'🎯'} ${goal.name}</span></div>`:''}${allocationHTML}${r.note?`<div class="jr-note">📝 ${r.note}</div>`:''}${r.completed?`<span class="jr-badge ${bc}">${bt}</span>`:'<span style="font-size:10px;color:var(--secondary);">Chưa hoàn thành</span>'}<div class="dropdown-menu" id="dropdown-${r._dateKey}" style="display:none;"><button onclick="openEditModal('${r._dateKey}')">✏️ Chỉnh sửa</button><button class="danger" onclick="openDeleteModal('${r._dateKey}')">🗑️ Xóa</button></div></div>`; }).join(''); }
+        function closeActiveDropdown() {
+            if (!activeDropdown) return;
+            const dd = activeDropdown;
+            const dk = dd.dataset.recordKey;
+            dd.style.display = 'none';
+            dd.classList.remove('is-portaled');
+            dd.style.position = '';
+            dd.style.top = '';
+            dd.style.left = '';
+            dd.style.right = '';
+            const record = dk ? document.getElementById(`record-${dk}`) : null;
+            if (record && !record.contains(dd)) record.appendChild(dd);
+            else if (!record) dd.remove();
+            activeDropdown = null;
+        }
+        function toggleDropdown(e, dk) {
+            e.stopPropagation();
+            const dd = document.getElementById(`dropdown-${dk}`);
+            if (!dd) return;
+            if (activeDropdown === dd) { closeActiveDropdown(); return; }
+            if (activeDropdown) closeActiveDropdown();
+
+            const button = e.currentTarget;
+            const rect = button.getBoundingClientRect();
+            dd.dataset.recordKey = dk;
+            document.body.appendChild(dd);
+            dd.classList.add('is-portaled');
+            dd.style.display = 'block';
+            dd.style.position = 'fixed';
+            dd.style.zIndex = '1000';
+
+            const menuWidth = dd.offsetWidth;
+            const menuHeight = dd.offsetHeight;
+            const left = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+            let top = rect.bottom + 4;
+            if (top + menuHeight > window.innerHeight - 12) top = rect.top - menuHeight - 4;
+            top = Math.max(12, Math.min(top, window.innerHeight - menuHeight - 12));
+
+            dd.style.left = `${left}px`;
+            dd.style.top = `${top}px`;
+            dd.style.right = 'auto';
+            activeDropdown = dd;
+        }
+        function openEditModal(dk) { closeActiveDropdown(); editingDateKey = dk; const r = appStorage.getItem(`pocket_save_${dk}`); if (!r) return; try { const d = JSON.parse(r); setMoneyInputValue(editAmountInput, d.savedAmount || 0); editNoteInput.value = d.note || ''; editModalDate.textContent = `Ngày: ${formatDateKey(dk)} — Mục tiêu: ${formatCurrencyDisplay(d.target||0)}`; editModalOverlay.style.display = 'flex'; setTimeout(() => editAmountInput.focus(), 100); } catch (e) {} }
         function closeEditModal() { editModalOverlay.style.display = 'none'; editingDateKey = null; }
         function confirmEdit() { if (!editingDateKey) return; const newAmount = getMoneyInputValue(editAmountInput); if (newAmount < MIN_DAILY_SAVING || newAmount > MAX_DAILY_SAVING) { editAmountValidation.textContent = 'Khoản tiết kiệm phải từ 50.000 đến 500.000 VNĐ.'; editAmountInput.focus(); editAmountInput.style.borderColor = '#EF4444'; setTimeout(() => editAmountInput.style.borderColor = 'var(--border)', 1500); return; } editAmountValidation.textContent = ''; const r = appStorage.getItem(`pocket_save_${editingDateKey}`); if (!r) return; try { const d = JSON.parse(r); const oldAmount = d.savedAmount || 0; if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); const totalNew = newAmount; const oldTotal = oldAmount; if (oldTotal > 0) { const ratio = totalNew / oldTotal; d.allocation.forEach(a => { const newAllocAmount = Math.round(a.amount * ratio); a.amount = newAllocAmount; addAmountToGoal(a.goalId, newAllocAmount); }); } const sumAlloc = d.allocation.reduce((s, a) => s + a.amount, 0); const diff = totalNew - sumAlloc; if (diff !== 0 && d.allocation.length > 0) { d.allocation[0].amount += diff; addAmountToGoal(d.allocation[0].goalId, diff); } } else if (d.goalId) { removeAmountFromGoal(d.goalId, oldAmount); addAmountToGoal(d.goalId, newAmount); } d.savedAmount = newAmount; d.note = editNoteInput.value.trim(); d.completed = true; saveChallengeDataForDate(editingDateKey, d); } catch (e) {} closeEditModal(); refreshAll(); }
-        function openDeleteModal(dk) { activeDropdown = null; deletingDateKey = dk; deleteModalOverlay.style.display = 'flex'; }
+        function openDeleteModal(dk) { closeActiveDropdown(); deletingDateKey = dk; deleteModalOverlay.style.display = 'flex'; }
         function closeDeleteModal() { deleteModalOverlay.style.display = 'none'; deletingDateKey = null; }
         function confirmDelete() { if (!deletingDateKey) return; const el = document.getElementById(`record-${deletingDateKey}`); if (el) el.classList.add('removing'); const r = appStorage.getItem(`pocket_save_${deletingDateKey}`); if (r) { try { const d = JSON.parse(r); if (d.allocation && d.allocation.length > 0) { d.allocation.forEach(a => { removeAmountFromGoal(a.goalId, a.amount); }); } else if (d.goalId && d.savedAmount) { removeAmountFromGoal(d.goalId, d.savedAmount); } } catch (e) {} } setTimeout(() => { deleteChallengeDataForDate(deletingDateKey); closeDeleteModal(); refreshAll(); }, 300); }
 
@@ -1239,8 +1287,8 @@
         deleteGoalModalOverlay.addEventListener('click', e => { if (e.target === deleteGoalModalOverlay) closeDeleteGoalModal(); });
         editModalOverlay.addEventListener('click', e => { if (e.target === editModalOverlay) closeEditModal(); });
         deleteModalOverlay.addEventListener('click', e => { if (e.target === deleteModalOverlay) closeDeleteModal(); });
-        document.addEventListener('click', e => { const pressedButton = e.target.closest('button:not(:disabled)'); if (pressedButton) playUiClick(); document.querySelectorAll('.gci-menu-dropdown').forEach(m => m.style.display = 'none'); if (activeDropdown) { activeDropdown.style.display = 'none'; activeDropdown = null; } });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeAllocationSheet(); closeAddGoalSheet(); closeMonthPicker(); closeAddGoalModal(); closeDeleteGoalModal(); closeEditModal(); closeDeleteModal(); } if (e.key === 'Enter') { if (modalOverlay.style.display === 'flex') confirmSave(); if (editModalOverlay.style.display === 'flex') confirmEdit(); } });
+        document.addEventListener('click', e => { const pressedButton = e.target.closest('button:not(:disabled)'); if (pressedButton) playUiClick(); document.querySelectorAll('.gci-menu-dropdown').forEach(m => m.style.display = 'none'); if (activeDropdown && !e.target.closest('.dropdown-menu') && !e.target.closest('.jr-menu-btn')) closeActiveDropdown(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeActiveDropdown(); closeModal(); closeAllocationSheet(); closeAddGoalSheet(); closeMonthPicker(); closeAddGoalModal(); closeDeleteGoalModal(); closeEditModal(); closeDeleteModal(); } if (e.key === 'Enter') { if (modalOverlay.style.display === 'flex') confirmSave(); if (editModalOverlay.style.display === 'flex') confirmEdit(); } });
         if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').then(registration => { console.log('Service Worker registered with scope:', registration.scope); }).catch(error => { console.log('Service Worker registration failed:', error); }); }); }
         window.addEventListener('pageshow', checkBankReturn);
         document.addEventListener('visibilitychange', checkBankReturn);
