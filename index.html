@@ -530,6 +530,51 @@
             .chart-bars { height: 160px; }
             .envelope-wrapper { width: 160px; height: 125px; }
         }
+    
+        /* Mobile FAB: keep the visible circle compact while preserving a 48px tap target. */
+        @media (max-width: 600px) {
+            .bottom-nav .nav-fab {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                min-width: 48px;
+                min-height: 48px;
+                padding: 0;
+                position: relative;
+                left: auto;
+                top: auto;
+                transform: none;
+            }
+            .bottom-nav .nav-fab .nav-icon {
+                box-sizing: border-box;
+                flex: 0 0 30px;
+                width: 30px;
+                min-width: 30px;
+                max-width: 30px;
+                height: 30px;
+                min-height: 30px;
+                max-height: 30px;
+                padding: 0;
+                margin: 0;
+                font-size: 18px;
+                line-height: 1;
+                transform: none;
+            }
+        }
+        @media (max-width: 380px) {
+            .bottom-nav .nav-fab .nav-icon {
+                flex-basis: 26px;
+                width: 26px;
+                min-width: 26px;
+                max-width: 26px;
+                height: 26px;
+                min-height: 26px;
+                max-height: 26px;
+                font-size: 16px;
+            }
+        }
+
     </style>
 </head>
   <body>
