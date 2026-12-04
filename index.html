@@ -476,6 +476,49 @@
             .nav-fab .nav-icon { width: 56px; height: 56px; font-size: 26px; }
             .envelope-wrapper { width: 120px; height: 95px; }
         }
+        /* Mobile bottom navigation: reserve a dedicated, equal-width slot for each tab. */
+        @media (max-width: 600px) {
+            .bottom-nav {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                align-items: center;
+                justify-content: initial;
+                gap: 0;
+                padding-left: 4px;
+                padding-right: 4px;
+            }
+            .bottom-nav .nav-item {
+                width: 100%;
+                min-width: 0;
+                padding: 6px 2px;
+            }
+            .bottom-nav .nav-item .nav-label {
+                max-width: 100%;
+                white-space: nowrap;
+                font-size: clamp(8px, 2.6vw, 10px);
+            }
+            .bottom-nav .nav-fab {
+                position: relative;
+                left: auto;
+                top: auto;
+                transform: none;
+                width: 100%;
+                z-index: 2;
+            }
+            .bottom-nav .nav-fab .nav-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+        }
+        @media (max-width: 380px) {
+            .bottom-nav .nav-fab .nav-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 23px;
+            }
+        }
+
         @media (min-width: 768px) {
             .app-container { gap: 18px; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
             .card { padding: 28px 28px; min-height: 300px; }
