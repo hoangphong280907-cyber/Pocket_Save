@@ -394,7 +394,8 @@
                 started: state.started,
                 busy: state.busy,
                 userId: state.userId,
-                lastSyncedAt: state.lastSyncedAt
+                lastSyncedAt: state.lastSyncedAt,
+                pendingConflicts: state.pendingConflicts.length
             };
         }
 
