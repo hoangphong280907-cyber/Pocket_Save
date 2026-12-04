@@ -37,6 +37,7 @@
         ]);
         const uploads = [];
         const applyRemote = [];
+        const conflicts = [];
 
         for (const key of allKeys) {
             if (!isSyncableKey(key)) continue;
@@ -50,7 +51,19 @@
                 : 0;
 
             if (remote) {
-                if (local && local.meta && localTime > remoteTime) {
+                // Existing device data with no cloud-sync metadata may be an
+                // independent history from another device. Never overwrite it
+                // silently when the cloud copy differs.
+                if (local && local.exists && !local.meta
+                    && (remote.is_deleted || local.value !== remote.data_value)) {
+                    conflicts.push({
+                        data_key: key,
+                        local_value: local.value,
+                        remote_value: remote.data_value,
+                        remote_is_deleted: Boolean(remote.is_deleted),
+                        remote_client_updated_at: validIso(remote.client_updated_at) || nowIso
+                    });
+                } else if (local && local.meta && localTime > remoteTime) {
                     const timestamp = validIso(local.meta.updatedAt) || nowIso;
                     uploads.push({
                         user_id: userId,
@@ -79,7 +92,7 @@
             }
         }
 
-        return { uploads, applyRemote };
+        return { uploads, applyRemote, conflicts };
     }
 
     function create(options) {
@@ -97,7 +110,8 @@
             promise: null,
             timer: null,
             queued: false,
-            lastSyncedAt: null
+            lastSyncedAt: null,
+            pendingConflicts: []
         };
 
         if (!supabase || !storage) {
@@ -219,6 +233,7 @@
                 new Date().toISOString()
             );
 
+            state.pendingConflicts = plan.conflicts || [];
             if (plan.applyRemote.length) applyRemoteEntries(plan.applyRemote);
             if (plan.uploads.length) await uploadEntries(plan.uploads);
             if (!state.started || state.userId !== userId) return false;
@@ -248,8 +263,35 @@
             try {
                 storage.setItem(LAST_SYNC_PREFIX + userId, state.lastSyncedAt);
             } catch (_) {}
-            emit('success', 'Dữ liệu tiết kiệm đã được đồng bộ.');
+            if (state.pendingConflicts.length) {
+                emit('conflict', 'Phát hiện ' + state.pendingConflicts.length + ' mục dữ liệu cũ trên thiết bị khác với cloud. Hãy chọn bản muốn giữ trước khi tiếp tục.');
+            } else {
+                emit('success', 'Dữ liệu tiết kiệm đã được đồng bộ.');
+            }
             return true;
+        }
+
+        async function resolveConflicts(choice) {
+            if (!state.pendingConflicts.length) return true;
+            const conflicts = state.pendingConflicts.slice();
+            if (choice === 'local') {
+                conflicts.forEach(conflict => markLocalChange(conflict.data_key, false));
+                state.pendingConflicts = [];
+                emit('syncing', 'Đang giữ dữ liệu trên thiết bị này và tải lên cloud…');
+                return syncNow();
+            }
+            if (choice === 'cloud') {
+                applyRemoteEntries(conflicts.map(conflict => ({
+                    data_key: conflict.data_key,
+                    data_value: conflict.remote_value,
+                    is_deleted: conflict.remote_is_deleted,
+                    client_updated_at: conflict.remote_client_updated_at
+                })));
+                state.pendingConflicts = [];
+                emit('success', 'Đã chọn dữ liệu cloud cho các mục xung đột.');
+                return true;
+            }
+            throw new Error('Lựa chọn xử lý xung đột không hợp lệ.');
         }
 
         function syncNow() {
@@ -336,6 +378,7 @@
             state.storagePrefix = null;
             state.metaPrefix = null;
             state.queued = false;
+            state.pendingConflicts = [];
         }
 
         function getStatus() {
@@ -353,6 +396,7 @@
             schedule,
             syncNow,
             markLocalChange,
+            resolveConflicts,
             getStatus
         };
     }
