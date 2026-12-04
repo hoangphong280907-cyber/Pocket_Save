@@ -89,3 +89,78 @@ test('bank profile and pending bank-transfer state never sync to cloud', () => {
   assert.equal(isSyncableKey('pocket_save_pending_bank_transfer'), false);
   assert.equal(isSyncableKey('arbitrary_key'), false);
 });
+
+test('local timestamps always advance beyond the last cloud version', () => {
+  const next = require('../cloud-sync.js').nextTimestamp(
+    '2026-12-05T10:00:00.000Z',
+    Date.parse('2026-12-05T09:00:00.000Z')
+  );
+  assert.equal(next, '2026-12-05T10:00:00.001Z');
+});
+
+class MemoryStorage {
+  constructor() { this.values = new Map(); }
+  get length() { return this.values.size; }
+  key(index) { return [...this.values.keys()][index] ?? null; }
+  getItem(key) { return this.values.has(key) ? this.values.get(key) : null; }
+  setItem(key, value) { this.values.set(String(key), String(value)); }
+  removeItem(key) { this.values.delete(String(key)); }
+}
+
+function createFakeSupabase(cloudRows) {
+  return {
+    from() {
+      const filter = { userId: null, keys: null };
+      return {
+        select() { return this; },
+        eq(column, value) { if (column === 'user_id') filter.userId = value; return this; },
+        in(column, values) { if (column === 'data_key') filter.keys = new Set(values); return this; },
+        upsert(rows) {
+          rows.forEach(row => cloudRows.set(row.user_id + '|' + row.data_key, { ...row }));
+          return Promise.resolve({ error: null });
+        },
+        then(resolve, reject) {
+          const result = [...cloudRows.values()].filter(row =>
+            (!filter.userId || row.user_id === filter.userId)
+            && (!filter.keys || filter.keys.has(row.data_key))
+          );
+          return Promise.resolve({ data: result, error: null }).then(resolve, reject);
+        }
+      };
+    }
+  };
+}
+
+test('two devices sync data and propagate a deletion tombstone', async () => {
+  const { create } = require('../cloud-sync.js');
+  const cloudRows = new Map();
+  const supabase = createFakeSupabase(cloudRows);
+  const userId = 'user-sync-test';
+  const prefix = 'pocket_save_user_' + userId + '::';
+  const firstDevice = new MemoryStorage();
+  firstDevice.setItem(prefix + 'pocket_save_goals', '[{"id":"goal-1"}]');
+
+  const firstSync = create({ supabase, storage: firstDevice });
+  await firstSync.start(userId, prefix);
+  assert.equal(cloudRows.get(userId + '|pocket_save_goals').is_deleted, false);
+
+  const secondDevice = new MemoryStorage();
+  const secondSync = create({ supabase, storage: secondDevice });
+  await secondSync.start(userId, prefix);
+  assert.equal(secondDevice.getItem(prefix + 'pocket_save_goals'), '[{"id":"goal-1"}]');
+
+  secondDevice.removeItem(prefix + 'pocket_save_goals');
+  secondSync.markLocalChange('pocket_save_goals', true);
+  await secondSync.syncNow();
+  secondSync.stop();
+
+  const tombstone = cloudRows.get(userId + '|pocket_save_goals');
+  assert.equal(tombstone.is_deleted, true);
+  assert.equal(tombstone.data_value, null);
+
+  const firstSyncAgain = create({ supabase, storage: firstDevice });
+  await firstSyncAgain.start(userId, prefix);
+  assert.equal(firstDevice.getItem(prefix + 'pocket_save_goals'), null);
+  firstSyncAgain.stop();
+  firstSync.stop();
+});
