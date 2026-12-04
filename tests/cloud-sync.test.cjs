@@ -18,7 +18,20 @@ test('new local data is uploaded during first-device migration', () => {
   assert.equal(plan.uploads[0].client_updated_at, now);
 });
 
-test('newer cloud data replaces a local copy without sync metadata', () => {
+test('cloud data restores to a clean device with no local copy', () => {
+  const plan = planSyncMerge({}, [{
+    data_key: 'pocket_save_goals',
+    data_value: 'new-cloud-value',
+    is_deleted: false,
+    client_updated_at: '2026-12-05T09:00:00.000Z'
+  }], userId, now);
+
+  assert.equal(plan.uploads.length, 0);
+  assert.equal(plan.applyRemote.length, 1);
+  assert.equal(plan.applyRemote[0].data_value, 'new-cloud-value');
+});
+
+test('divergent untracked local data is surfaced as a conflict, not overwritten', () => {
   const plan = planSyncMerge({
     pocket_save_goals: { exists: true, value: 'old-local-value', meta: null }
   }, [{
@@ -29,8 +42,10 @@ test('newer cloud data replaces a local copy without sync metadata', () => {
   }], userId, now);
 
   assert.equal(plan.uploads.length, 0);
-  assert.equal(plan.applyRemote.length, 1);
-  assert.equal(plan.applyRemote[0].data_value, 'new-cloud-value');
+  assert.equal(plan.applyRemote.length, 0);
+  assert.equal(plan.conflicts.length, 1);
+  assert.equal(plan.conflicts[0].local_value, 'old-local-value');
+  assert.equal(plan.conflicts[0].remote_value, 'new-cloud-value');
 });
 
 test('newer local edit wins over an older cloud row', () => {
@@ -130,6 +145,56 @@ function createFakeSupabase(cloudRows) {
     }
   };
 }
+
+test('a device can explicitly keep its untracked local version', async () => {
+  const { create } = require('../cloud-sync.js');
+  const cloudRows = new Map();
+  const supabase = createFakeSupabase(cloudRows);
+  const localUser = 'user-conflict-test';
+  const prefix = 'pocket_save_user_' + localUser + '::';
+  cloudRows.set(localUser + '|pocket_save_goals', {
+    user_id: localUser,
+    data_key: 'pocket_save_goals',
+    data_value: 'cloud-version',
+    is_deleted: false,
+    client_updated_at: '2026-12-05T09:00:00.000Z'
+  });
+  const local = new MemoryStorage();
+  local.setItem(prefix + 'pocket_save_goals', 'device-version');
+  const sync = create({ supabase, storage: local });
+  await sync.start(localUser, prefix);
+
+  assert.equal(local.getItem(prefix + 'pocket_save_goals'), 'device-version');
+  assert.equal(sync.getStatus().pendingConflicts, 1);
+
+  await sync.resolveConflicts('local');
+  sync.stop();
+  assert.equal(cloudRows.get(localUser + '|pocket_save_goals').data_value, 'device-version');
+});
+
+test('a device can explicitly restore the cloud version', async () => {
+  const { create } = require('../cloud-sync.js');
+  const cloudRows = new Map();
+  const supabase = createFakeSupabase(cloudRows);
+  const localUser = 'user-cloud-choice-test';
+  const prefix = 'pocket_save_user_' + localUser + '::';
+  cloudRows.set(localUser + '|pocket_save_goals', {
+    user_id: localUser,
+    data_key: 'pocket_save_goals',
+    data_value: 'cloud-version',
+    is_deleted: false,
+    client_updated_at: '2026-12-05T09:00:00.000Z'
+  });
+  const local = new MemoryStorage();
+  local.setItem(prefix + 'pocket_save_goals', 'device-version');
+  const sync = create({ supabase, storage: local });
+  await sync.start(localUser, prefix);
+
+  assert.equal(local.getItem(prefix + 'pocket_save_goals'), 'device-version');
+  await sync.resolveConflicts('cloud');
+  sync.stop();
+  assert.equal(local.getItem(prefix + 'pocket_save_goals'), 'cloud-version');
+});
 
 test('two devices sync data and propagate a deletion tombstone', async () => {
   const { create } = require('../cloud-sync.js');
