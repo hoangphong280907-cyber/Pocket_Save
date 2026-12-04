@@ -69,7 +69,7 @@ test('newer local edit wins over an older cloud row', () => {
 
 test('a newer local deletion is uploaded as a tombstone', () => {
   const plan = planSyncMerge({
-    pocket_save_2026-12-04: {
+    'pocket_save_2026-12-04': {
       exists: false,
       value: null,
       meta: { updatedAt: '2026-12-05T09:30:00.000Z', deleted: true }
