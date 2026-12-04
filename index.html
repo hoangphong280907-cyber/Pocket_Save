@@ -431,7 +431,12 @@
         [data-theme="dark"] .cloud-sync-status[data-status="success"] { background: #064E3B; color: #BBF7D0; }
         [data-theme="dark"] .cloud-sync-status[data-status="error"] { background: #7F1D1D; color: #FEE2E2; }
         [data-theme="dark"] .cloud-sync-status[data-status="syncing"] { background: #1E3A8A; color: #DBEAFE; }
+        .cloud-sync-status[data-status="conflict"] { background: #FFFBEB; color: #92400E; }
+        [data-theme="dark"] .cloud-sync-status[data-status="conflict"] { background: #78350F; color: #FEF3C7; }
         .cloud-sync-last { color: var(--secondary); font-size: 11px; line-height: 1.4; }
+        .cloud-conflict-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .cloud-conflict-actions[hidden] { display: none !important; }
+        .cloud-conflict-actions .btn { padding: 10px 8px; font-size: 11px; max-width: none; min-width: 0; }
         .backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .backup-actions .btn { padding: 10px 8px; font-size: 12px; max-width: none; min-width: 0; }
 
@@ -725,13 +730,17 @@
                     <div class="section-header"><span class="section-icon">☁️</span><span class="section-title">Đồng bộ & sao lưu</span></div>
                     <div class="cloud-sync-status" id="cloudSyncStatus" data-status="idle">Đăng nhập để bật đồng bộ dữ liệu.</div>
                     <div class="cloud-sync-last" id="cloudSyncLast">Chưa có lần đồng bộ nào trên thiết bị này.</div>
+                    <div class="cloud-conflict-actions" id="cloudConflictActions" hidden>
+                        <button class="btn btn-outline" type="button" onclick="resolveCloudConflicts('local')">Giữ bản trên máy này</button>
+                        <button class="btn btn-primary" type="button" onclick="resolveCloudConflicts('cloud')">Dùng bản cloud</button>
+                    </div>
                     <button class="btn btn-primary" type="button" id="cloudSyncButton" onclick="syncCloudNow()">Đồng bộ ngay</button>
                     <div class="backup-actions">
                         <button class="btn btn-outline" type="button" onclick="exportBackup()">Xuất bản sao lưu JSON</button>
                         <button class="btn btn-outline" type="button" onclick="document.getElementById('backupImportFile').click()">Khôi phục từ JSON</button>
                     </div>
                     <input id="backupImportFile" type="file" accept="application/json,.json" hidden onchange="importBackupFile(this)">
-                    <p class="profile-security-note">Đồng bộ cloud bao gồm mục tiêu, nhật ký và cài đặt ứng dụng. Hồ sơ ngân hàng không đồng bộ. File sao lưu JSON có thể chứa số tài khoản ngân hàng đã lưu trên thiết bị, vì vậy hãy giữ file này riêng tư.</p>
+                    <p class="profile-security-note">Đồng bộ cloud bao gồm mục tiêu, nhật ký và cài đặt ứng dụng. Hồ sơ ngân hàng không đồng bộ. Nếu thiết bị có dữ liệu cũ khác cloud, ứng dụng sẽ giữ nguyên cả hai cho đến khi bạn chọn bản muốn sử dụng. File sao lưu JSON có thể chứa số tài khoản ngân hàng đã lưu trên thiết bị, vì vậy hãy giữ file này riêng tư.</p>
                 </div>
             </div>
         </div>
@@ -1074,6 +1083,22 @@
                     : 'Chưa có lần đồng bộ thành công nào trên thiết bị này.';
             }
             if (button) button.disabled = payload.status === 'syncing';
+            const conflictActions = document.getElementById('cloudConflictActions');
+            if (conflictActions) conflictActions.hidden = payload.status !== 'conflict';
+        }
+        async function resolveCloudConflicts(choice) {
+            if (!pocketCloudSync) return;
+            await pocketCloudSync.resolveConflicts(choice);
+            if (choice === 'cloud') {
+                const current = loadChallengeData();
+                if (current) {
+                    currentTarget = current.target;
+                    isEnvelopeOpen = true;
+                    if (current.completed) showCompletedState(current);
+                    else showTargetState();
+                } else showInitialState();
+                refreshAll();
+            }
         }
         async function syncCloudNow() {
             if (!pocketCloudSync) {
