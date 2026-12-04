@@ -254,6 +254,20 @@
                     return !stored || (Date.parse(stored.client_updated_at || '') || 0)
                         < (Date.parse(row.client_updated_at) || 0);
                 });
+                // Record the server-accepted version locally. Without this
+                // metadata, an already-migrated device could look like an
+                // untracked legacy copy and raise a false conflict on deletes.
+                plan.uploads.forEach(row => {
+                    const stored = verified.get(row.data_key);
+                    if (stored
+                        && (Date.parse(stored.client_updated_at || '') || 0)
+                            >= (Date.parse(row.client_updated_at) || 0)) {
+                        writeMeta(row.data_key, {
+                            updatedAt: stored.client_updated_at,
+                            deleted: Boolean(row.is_deleted)
+                        });
+                    }
+                });
                 if (incomplete) {
                     state.queued = true;
                 }
