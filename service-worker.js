@@ -1,8 +1,8 @@
-const CACHE_NAME = "pocket-save-v6-auth-sw-fix";
+const CACHE_NAME = "pocket-save-v7-mobile-nav";
 const SUPABASE_SDK_URL = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0";
 
 const urlsToCache = [
-  "./?v=6",
+  "./?v=7",
   "./index.html",
   "./manifest.json",
   "./icon-192.png",
@@ -15,9 +15,6 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async cache => {
       await cache.addAll(urlsToCache);
-
-      // Cache only the static Auth SDK as an optional offline asset.
-      // A CDN outage must not prevent the service worker from installing.
       try {
         await cache.add(SUPABASE_SDK_URL);
       } catch (error) {
@@ -38,27 +35,45 @@ self.addEventListener("activate", event => {
       )
     )
   );
-
   self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
   const request = event.request;
   const requestUrl = new URL(request.url);
-
-  // Auth and other API calls must always reach their origin unchanged.
-  // Cache Storage only accepts GET requests; never cache POST/PUT/PATCH/DELETE.
   const isSameOrigin = requestUrl.origin === self.location.origin;
   const isAuthSdk = requestUrl.href === SUPABASE_SDK_URL;
+
+  // Never intercept non-GET requests or Supabase API traffic.
   if (request.method !== "GET" || (!isSameOrigin && !isAuthSdk)) return;
 
+  // Always ask the network for page navigations so a deployed HTML/CSS update
+  // cannot remain hidden behind an old cache. Fall back to cache when offline.
+  if (request.mode === "navigate" && isSameOrigin) {
+    event.respondWith(
+      fetch(request).then(networkResponse => {
+        if (networkResponse && networkResponse.ok) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME)
+            .then(cache => cache.put(request, copy))
+            .catch(() => {});
+        }
+        return networkResponse;
+      }).catch(async () => {
+        return (await caches.match(request))
+          || (await caches.match(new URL("./index.html", self.registration.scope).href))
+          || Response.error();
+      })
+    );
+    return;
+  }
+
+  // Static same-origin resources and the pinned Auth SDK remain cache-first.
   event.respondWith(
     caches.match(request).then(cachedResponse => {
       if (cachedResponse) return cachedResponse;
-
       return fetch(request).then(networkResponse => {
         if (!networkResponse.ok) return networkResponse;
-
         return caches.open(CACHE_NAME)
           .then(cache => cache.put(request, networkResponse.clone()))
           .then(() => networkResponse)
