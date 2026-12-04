@@ -20,9 +20,12 @@ Supabase Auth identifies the user. Savings data is mirrored to `public.user_app_
 - The `anon` role has no table privileges.
 - The browser uses only the Supabase publishable key; there is no service-role key in the client.
 - Sync uses per-key last-write-wins timestamps and deletion tombstones.
-- The first signed-in device uploads its existing local savings data when no cloud record exists. A device without sync metadata restores an existing cloud record rather than overwriting it with an untracked local copy.
+- The first signed-in device uploads its existing local savings data when no cloud record exists.
+- A clean device restores cloud records. A pre-cloud device with a different local copy is not silently overwritten: the app shows a conflict and lets the user keep the local copy or use the cloud copy.
+- After a device has synced, local edits track the last confirmed cloud version. If another device changes the same key while this device is offline, the app asks the user to resolve the conflict rather than discarding either version.
+- Deletions sync as tombstones, so a deleted journal record is not restored by another device on its next sync.
 - The sync runs at sign-in, after local changes (debounced), when the app returns online / to the foreground, and when the user taps **Đồng bộ ngay**. It is not a continuous realtime subscription.
-- A concurrent edit to the same key can be resolved by the latest client timestamp. Goals are stored as one key, so simultaneous edits to different goals can still conflict.
+- Sync uses per-key conflict resolution. Goals are stored as one key, so simultaneous edits to different goals can still cause a whole-goals conflict.
 
 ### Data deliberately kept on the device
 
