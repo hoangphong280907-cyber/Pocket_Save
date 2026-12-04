@@ -24,6 +24,11 @@
         return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
     }
 
+    function nextTimestamp(previousIso, nowMs) {
+        const previousMs = Date.parse(previousIso || '') || 0;
+        return new Date(Math.max(Number(nowMs) || Date.now(), previousMs + 1)).toISOString();
+    }
+
     function planSyncMerge(localEntries, remoteRows, userId, nowIso) {
         const remoteByKey = new Map((remoteRows || []).map(row => [row.data_key, row]));
         const allKeys = new Set([
@@ -126,8 +131,11 @@
 
         function markLocalChange(key, deleted) {
             if (!state.started || !isSyncableKey(key)) return;
+            const previous = readMeta(key);
             writeMeta(key, {
-                updatedAt: new Date().toISOString(),
+                // Device clock skew and same-millisecond writes must not make a
+                // fresh edit appear older than the version just downloaded.
+                updatedAt: nextTimestamp(previous && previous.updatedAt, Date.now()),
                 deleted: Boolean(deleted)
             });
             schedule();
@@ -352,6 +360,7 @@
     return {
         create,
         isSyncableKey,
+        nextTimestamp,
         planSyncMerge
     };
 });
