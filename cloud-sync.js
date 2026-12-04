@@ -51,11 +51,19 @@
                 : 0;
 
             if (remote) {
-                // Existing device data with no cloud-sync metadata may be an
+                // Existing device data with no sync metadata may be an
                 // independent history from another device. Never overwrite it
                 // silently when the cloud copy differs.
-                if (local && local.exists && !local.meta
-                    && (remote.is_deleted || local.value !== remote.data_value)) {
+                const untrackedConflict = local && local.exists && !local.meta
+                    && (remote.is_deleted || local.value !== remote.data_value);
+                const baseTime = local && local.meta
+                    ? Date.parse(local.meta.baseUpdatedAt || local.meta.syncedAt || local.meta.updatedAt || '') || 0
+                    : 0;
+                const concurrentEditConflict = local && local.exists && local.meta
+                    && local.meta.dirty && baseTime > 0 && remoteTime > baseTime
+                    && (remote.is_deleted || local.value !== remote.data_value);
+
+                if (untrackedConflict || concurrentEditConflict) {
                     conflicts.push({
                         data_key: key,
                         local_value: local.value,
@@ -63,8 +71,15 @@
                         remote_is_deleted: Boolean(remote.is_deleted),
                         remote_client_updated_at: validIso(remote.client_updated_at) || nowIso
                     });
-                } else if (local && local.meta && localTime > remoteTime) {
-                    const timestamp = validIso(local.meta.updatedAt) || nowIso;
+                } else if (local && local.meta
+                    && (local.meta.dirty || localTime > remoteTime)
+                    && (remote.is_deleted || local.value !== remote.data_value)) {
+                    // The cloud row has not changed since this device's last
+                    // confirmed sync. Advance from the server version so a
+                    // slow device clock cannot discard an intentional edit.
+                    const timestamp = local.meta.dirty
+                        ? new Date(Math.max(Date.parse(local.meta.updatedAt || '') || 0, remoteTime + 1, Date.parse(nowIso) || 0)).toISOString()
+                        : (validIso(local.meta.updatedAt) || nowIso);
                     uploads.push({
                         user_id: userId,
                         data_key: key,
@@ -81,7 +96,9 @@
                     });
                 }
             } else if (local && (local.exists || (local.meta && local.meta.deleted))) {
-                const timestamp = validIso(local.meta && local.meta.updatedAt) || nowIso;
+                const timestamp = local.meta && local.meta.dirty
+                    ? new Date(Math.max(Date.parse(local.meta.updatedAt || '') || 0, Date.parse(nowIso) || 0)).toISOString()
+                    : (validIso(local.meta && local.meta.updatedAt) || nowIso);
                 uploads.push({
                     user_id: userId,
                     data_key: key,
@@ -146,10 +163,15 @@
         function markLocalChange(key, deleted) {
             if (!state.started || !isSyncableKey(key)) return;
             const previous = readMeta(key);
+            const baseUpdatedAt = previous && previous.dirty
+                ? (previous.baseUpdatedAt || previous.syncedAt || previous.updatedAt)
+                : (previous && (previous.syncedAt || previous.updatedAt));
             writeMeta(key, {
-                // Device clock skew and same-millisecond writes must not make a
-                // fresh edit appear older than the version just downloaded.
+                // Preserve the last confirmed cloud version as the conflict base.
                 updatedAt: nextTimestamp(previous && previous.updatedAt, Date.now()),
+                baseUpdatedAt: baseUpdatedAt || null,
+                syncedAt: previous && previous.syncedAt || null,
+                dirty: true,
                 deleted: Boolean(deleted)
             });
             schedule();
@@ -194,6 +216,9 @@
                 else storage.setItem(localKey, row.data_value);
                 writeMeta(row.data_key, {
                     updatedAt: row.client_updated_at,
+                    syncedAt: row.client_updated_at,
+                    baseUpdatedAt: row.client_updated_at,
+                    dirty: false,
                     deleted: Boolean(row.is_deleted)
                 });
             });
@@ -264,6 +289,9 @@
                             >= (Date.parse(row.client_updated_at) || 0)) {
                         writeMeta(row.data_key, {
                             updatedAt: stored.client_updated_at,
+                            syncedAt: stored.client_updated_at,
+                            baseUpdatedAt: stored.client_updated_at,
+                            dirty: false,
                             deleted: Boolean(row.is_deleted)
                         });
                     }
@@ -289,7 +317,15 @@
             if (!state.pendingConflicts.length) return true;
             const conflicts = state.pendingConflicts.slice();
             if (choice === 'local') {
-                conflicts.forEach(conflict => markLocalChange(conflict.data_key, false));
+                conflicts.forEach(conflict => {
+                    writeMeta(conflict.data_key, {
+                        updatedAt: nextTimestamp(conflict.remote_client_updated_at, Date.now()),
+                        baseUpdatedAt: conflict.remote_client_updated_at,
+                        syncedAt: conflict.remote_client_updated_at,
+                        dirty: true,
+                        deleted: false
+                    });
+                });
                 state.pendingConflicts = [];
                 emit('syncing', 'Đang giữ dữ liệu trên thiết bị này và tải lên cloud…');
                 return syncNow();
