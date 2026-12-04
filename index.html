@@ -423,6 +423,18 @@
         .btn:focus-visible, .nav-item:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .month-selector:focus-visible, .search-input:focus-visible, .chart-tab:focus-visible, .emoji-option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
         .goal-card-item:focus-visible, .stat-card:focus-visible, .insight-card:focus-visible, .journal-record:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: var(--radius); }
 
+        .cloud-tools-card { display: flex; flex-direction: column; gap: 10px; }
+        .cloud-sync-status { padding: 10px 12px; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 12px; line-height: 1.5; font-weight: 600; }
+        .cloud-sync-status[data-status="success"] { background: #F0FDF4; color: #166534; }
+        .cloud-sync-status[data-status="error"] { background: #FEF2F2; color: #991B1B; }
+        .cloud-sync-status[data-status="syncing"] { background: #EFF6FF; color: #1D4ED8; }
+        [data-theme="dark"] .cloud-sync-status[data-status="success"] { background: #064E3B; color: #BBF7D0; }
+        [data-theme="dark"] .cloud-sync-status[data-status="error"] { background: #7F1D1D; color: #FEE2E2; }
+        [data-theme="dark"] .cloud-sync-status[data-status="syncing"] { background: #1E3A8A; color: #DBEAFE; }
+        .cloud-sync-last { color: var(--secondary); font-size: 11px; line-height: 1.4; }
+        .backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .backup-actions .btn { padding: 10px 8px; font-size: 12px; max-width: none; min-width: 0; }
+
         @media (hover: hover) {
             .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); transform: translateY(-1px); }
             .btn-success:hover { background: #15803D; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.35); transform: translateY(-1px); }
@@ -635,7 +647,7 @@
                 <div style="margin-top:8px;"><div class="section-header"><span class="section-icon">🕐</span><span class="section-title">Hoạt động gần đây</span></div><div id="recentActivity" style="background:var(--card);border-radius:12px;padding:12px 16px;box-shadow:var(--shadow-sm);border:1px solid var(--border);"></div></div>
             </div>
             <div class="page" id="pageGoals" style="display:none;"><div id="goalsPageContent"><div class="section-header"><span class="section-icon">🎯</span><span class="section-title">Mục tiêu tiết kiệm</span></div><div class="section-subtitle">Theo dõi tiến độ các mục tiêu dài hạn của bạn</div><div class="goals-list" id="goalsList"></div></div><div id="goalDetailContainer" style="display:none;"></div></div>
-            <div class="page" id="pageJournal" style="display:none;"><div class="section-header"><span class="section-icon">📖</span><span class="section-title">Nhật ký tiết kiệm</span></div><div class="section-subtitle">Theo dõi hành trình tiết kiệm của bạn theo từng ngày</div><div class="journal-summary" id="journalSummary"><div class="journal-summary-item"><div class="js-label">Đã lưu</div><div class="js-value" id="jsDaysCount">0 ngày</div></div><div class="journal-summary-item"><div class="js-label">Tổng tiết kiệm</div><div class="js-value" id="jsTotalSaved">0 VNĐ</div></div><div class="journal-summary-item"><div class="js-label">Trung bình</div><div class="js-value" id="jsAverage">0 VNĐ/ngày</div></div></div><div class="journal-controls"><button class="month-selector" id="monthSelectorBtn" onclick="openMonthPicker()"><span id="monthSelectorLabel">Tất cả tháng</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="hidden" id="monthSelectorValue" value=""><input type="text" class="search-input" id="searchInput" placeholder="Tìm theo ngày..." oninput="renderJournalRecords()"></div><div class="journal-records" id="journalRecords"></div></div>
+            <div class="page" id="pageJournal" style="display:none;"><div class="section-header"><span class="section-icon">📖</span><span class="section-title">Nhật ký tiết kiệm</span></div><div class="section-subtitle">Theo dõi hành trình tiết kiệm của bạn theo từng ngày</div><div class="journal-summary" id="journalSummary"><div class="journal-summary-item"><div class="js-label">Đã lưu</div><div class="js-value" id="jsDaysCount">0 ngày</div></div><div class="journal-summary-item"><div class="js-label">Tổng tiết kiệm</div><div class="js-value" id="jsTotalSaved">0 VNĐ</div></div><div class="journal-summary-item"><div class="js-label">Trung bình</div><div class="js-value" id="jsAverage">0 VNĐ/ngày</div></div></div><div class="journal-controls"><button class="month-selector" id="monthSelectorBtn" onclick="openMonthPicker()"><span id="monthSelectorLabel">Tất cả tháng</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1.5L6 6.5L11 1.5" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="hidden" id="monthSelectorValue" value=""><input type="text" class="search-input" id="searchInput" placeholder="Tìm theo ngày..." oninput="renderJournalRecords()"></div><button class="btn btn-outline btn-sm" type="button" onclick="exportJournalCsv()" style="margin-bottom:10px;">⬇️ Xuất nhật ký CSV</button><div class="journal-records" id="journalRecords"></div></div>
             <div class="page" id="pageAnalytics" style="display:none;"><div class="section-header"><span class="section-icon">📊</span><span class="section-title">Phân tích</span></div><div class="section-subtitle">Thông tin chi tiết về thói quen tiết kiệm của bạn</div><div id="analyticsContent"></div><div style="margin-top:12px;"><div class="section-header"><span class="section-icon">💡</span><span class="section-title">Thống kê nhanh</span></div><div class="insights-grid"><div class="insight-card"><div class="insight-icon">🏆</div><div class="insight-value" id="insightHighest">—</div><div class="insight-label">Khoản tiết kiệm lớn nhất</div></div><div class="insight-card"><div class="insight-icon">📊</div><div class="insight-value" id="insightAverage">—</div><div class="insight-label">Trung bình mỗi ngày</div></div><div class="insight-card"><div class="insight-icon">📆</div><div class="insight-value" id="insightFirstDay">—</div><div class="insight-label">Ngày bắt đầu</div></div></div></div></div>
 
             <div class="page" id="pageProfile" style="display:none;">
@@ -644,7 +656,7 @@
                 <div class="profile-card account-card">
                     <div class="section-header"><span class="section-icon">🔐</span><span class="section-title">Tài khoản đăng nhập</span></div>
                     <div class="account-email" id="authUserEmail">—</div>
-                    <p class="profile-intro">Dữ liệu tiết kiệm và hồ sơ ngân hàng được tách riêng theo tài khoản trên thiết bị này. Hiện tại chưa có đồng bộ dữ liệu giữa nhiều thiết bị.</p>
+                    <p class="profile-intro">Mục tiêu, nhật ký và thiết lập ứng dụng được đồng bộ với tài khoản. Hồ sơ ngân hàng vẫn chỉ lưu trên thiết bị này và không được tải lên cloud.</p>
                     <button class="btn btn-outline account-signout" type="button" onclick="signOutPocketSave()">Đăng xuất</button>
                 </div>
                 <div class="profile-card">
@@ -709,6 +721,18 @@
                         <button class="profile-delete" type="button" onclick="deleteProfile()">Xóa hồ sơ ngân hàng khỏi thiết bị</button>
                     </form>
                 </div>
+                <div class="profile-card cloud-tools-card">
+                    <div class="section-header"><span class="section-icon">☁️</span><span class="section-title">Đồng bộ & sao lưu</span></div>
+                    <div class="cloud-sync-status" id="cloudSyncStatus" data-status="idle">Đăng nhập để bật đồng bộ dữ liệu.</div>
+                    <div class="cloud-sync-last" id="cloudSyncLast">Chưa có lần đồng bộ nào trên thiết bị này.</div>
+                    <button class="btn btn-primary" type="button" id="cloudSyncButton" onclick="syncCloudNow()">Đồng bộ ngay</button>
+                    <div class="backup-actions">
+                        <button class="btn btn-outline" type="button" onclick="exportBackup()">Xuất bản sao lưu JSON</button>
+                        <button class="btn btn-outline" type="button" onclick="document.getElementById('backupImportFile').click()">Khôi phục từ JSON</button>
+                    </div>
+                    <input id="backupImportFile" type="file" accept="application/json,.json" hidden onchange="importBackupFile(this)">
+                    <p class="profile-security-note">Đồng bộ cloud bao gồm mục tiêu, nhật ký và cài đặt ứng dụng. Hồ sơ ngân hàng không đồng bộ. File sao lưu JSON có thể chứa số tài khoản ngân hàng đã lưu trên thiết bị, vì vậy hãy giữ file này riêng tư.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -724,6 +748,7 @@
     <div class="modal-overlay" id="deleteModalOverlay" style="display:none;"><div class="modal"><h2>Xác nhận xóa</h2><p>Nếu xóa, dữ liệu sẽ không thể khôi phục.</p><div class="modal-buttons"><button class="btn btn-outline" onclick="closeDeleteModal()">Huỷ</button><button class="btn btn-danger" onclick="confirmDelete()">Xóa</button></div></div></div>
    
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" crossorigin="anonymous"></script>
+    <script src="cloud-sync.js?v=8"></script>
     <script> 
 
         const POCKET_SAVE_SUPABASE_URL = 'https://tfqtbhdymjrrnyvdljni.supabase.co';
@@ -737,6 +762,7 @@
         // Supabase owns its auth token in native localStorage; app data is namespaced per signed-in user.
         const nativeLocalStorage = window.localStorage;
         let activeAppStoragePrefix = null;
+        let pocketCloudSync = null;
         const appStorage = {
             get length() {
                 if (!activeAppStoragePrefix) return 0;
@@ -764,10 +790,15 @@
             },
             setItem(key, value) {
                 if (!activeAppStoragePrefix) throw new Error('Pocket Save storage is locked until sign-in.');
-                nativeLocalStorage.setItem(activeAppStoragePrefix + String(key), String(value));
+                const normalizedKey = String(key);
+                nativeLocalStorage.setItem(activeAppStoragePrefix + normalizedKey, String(value));
+                if (pocketCloudSync) pocketCloudSync.markLocalChange(normalizedKey, false);
             },
             removeItem(key) {
-                if (activeAppStoragePrefix) nativeLocalStorage.removeItem(activeAppStoragePrefix + String(key));
+                if (!activeAppStoragePrefix) return;
+                const normalizedKey = String(key);
+                nativeLocalStorage.removeItem(activeAppStoragePrefix + normalizedKey);
+                if (pocketCloudSync) pocketCloudSync.markLocalChange(normalizedKey, true);
             }
         };
 
@@ -792,6 +823,7 @@
         }
 
         let initializedUserId = null;
+        let initializingUserId = null;
         let authInitializationReady = false;
         let authEventDuringInitialization = null;
         let authPasswordRecoveryPending = false;
@@ -823,27 +855,54 @@
             return window.location.origin + window.location.pathname;
         }
 
-        function enterPocketSaveApp(user) {
+        async function enterPocketSaveApp(user) {
             if (!user || !user.id) return;
-            const isNewSession = initializedUserId !== user.id;
+            if (initializedUserId === user.id || initializingUserId === user.id) return;
+            initializingUserId = user.id;
             setUserStorageScope(user.id);
             document.body.classList.add('authenticated');
             const email = document.getElementById('authUserEmail');
             if (email) email.textContent = user.email || 'Tài khoản đã đăng nhập';
-            if (isNewSession) {
-                isEnvelopeOpen = false;
-                isCompleted = false;
-                currentTarget = 0;
-                init();
-                initializedUserId = user.id;
-                setTimeout(checkBankReturn, 500);
+
+            try {
+                if (pocketCloudSync) pocketCloudSync.stop();
+                pocketCloudSync = window.PocketSaveCloudSync.create({
+                    supabase: pocketSupabase,
+                    storage: nativeLocalStorage,
+                    onStatus: updateCloudSyncStatus
+                });
+                // Cloud failures never block access to the local-first app.
+                await pocketCloudSync.start(user.id, activeAppStoragePrefix);
+            } catch (error) {
+                updateCloudSyncStatus({
+                    status: 'error',
+                    message: 'Không thể khởi động đồng bộ. Dữ liệu trên thiết bị vẫn được giữ nguyên.',
+                    lastSyncedAt: null
+                });
             }
+
+            if (initializingUserId !== user.id || activeAppStoragePrefix !== 'pocket_save_user_' + user.id + '::') return;
+            isEnvelopeOpen = false;
+            isCompleted = false;
+            currentTarget = 0;
+            init();
+            initializedUserId = user.id;
+            initializingUserId = null;
+            setTimeout(checkBankReturn, 500);
         }
 
         function lockPocketSaveApp() {
+            if (pocketCloudSync) pocketCloudSync.stop();
+            pocketCloudSync = null;
+            initializingUserId = null;
             document.body.classList.remove('authenticated');
             activeAppStoragePrefix = null;
             initializedUserId = null;
+            updateCloudSyncStatus({
+                status: 'idle',
+                message: 'Đăng nhập để bật đồng bộ dữ liệu.',
+                lastSyncedAt: null
+            });
         }
 
         async function signOutPocketSave() {
@@ -1001,6 +1060,121 @@
         function loadChallengeData() { const r = appStorage.getItem(`pocket_save_${getTodayKey()}`); if (!r) return null; try { return JSON.parse(r); } catch (e) { return null; } }
         function loadAllChallengeData() { const a = []; for (let i = 0; i < appStorage.length; i++) { const k = appStorage.key(i); if (k && k.startsWith('pocket_save_') && k !== 'pocket_save_goals' && k !== 'pocket_save_profile' && k !== 'pocket_save_pending_bank_transfer') { const r = appStorage.getItem(k); if (r) { try { const d = JSON.parse(r); d._dateKey = k.replace('pocket_save_', ''); a.push(d); } catch (e) {} } } } a.sort((x, y) => x._dateKey.localeCompare(y._dateKey)); return a; }
 
+        function updateCloudSyncStatus(payload) {
+            const statusEl = document.getElementById('cloudSyncStatus');
+            const lastEl = document.getElementById('cloudSyncLast');
+            const button = document.getElementById('cloudSyncButton');
+            if (statusEl) {
+                statusEl.dataset.status = payload.status || 'idle';
+                statusEl.textContent = payload.message || 'Chưa có trạng thái đồng bộ.';
+            }
+            if (lastEl) {
+                lastEl.textContent = payload.lastSyncedAt
+                    ? 'Đồng bộ gần nhất: ' + new Date(payload.lastSyncedAt).toLocaleString('vi-VN')
+                    : 'Chưa có lần đồng bộ thành công nào trên thiết bị này.';
+            }
+            if (button) button.disabled = payload.status === 'syncing';
+        }
+        async function syncCloudNow() {
+            if (!pocketCloudSync) {
+                showToast('Hãy đăng nhập để đồng bộ dữ liệu.');
+                return;
+            }
+            await pocketCloudSync.syncNow();
+        }
+        function exportBackup() {
+            if (!activeAppStoragePrefix) return showToast('Hãy đăng nhập trước khi sao lưu.');
+            const data = {};
+            for (let i = 0; i < appStorage.length; i++) {
+                const key = appStorage.key(i);
+                if (!key || key === 'pocket_save_pending_bank_transfer') continue;
+                const value = appStorage.getItem(key);
+                if (value !== null) data[key] = value;
+            }
+            const backup = {
+                format: 'pocket-save-backup',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                account: document.getElementById('authUserEmail')?.textContent || '',
+                data
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'pocket-save-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Đã xuất bản sao lưu. Hãy giữ file ở nơi an toàn.');
+        }
+        async function importBackupFile(input) {
+            const file = input && input.files && input.files[0];
+            if (input) input.value = '';
+            if (!file) return;
+            if (file.size > 10 * 1024 * 1024) return showToast('File sao lưu vượt quá giới hạn 10 MB.');
+            try {
+                const backup = JSON.parse(await file.text());
+                if (!backup || backup.format !== 'pocket-save-backup' || backup.version !== 1
+                    || !backup.data || typeof backup.data !== 'object' || Array.isArray(backup.data)) {
+                    throw new Error('Định dạng file sao lưu không hợp lệ.');
+                }
+                const entries = Object.entries(backup.data);
+                if (!entries.length || entries.length > 2000) throw new Error('Số lượng dữ liệu trong file không hợp lệ.');
+                for (const [key, value] of entries) {
+                    if (!/^pocket_save_[A-Za-z0-9_-]{1,100}$/.test(key)
+                        || key === 'pocket_save_pending_bank_transfer'
+                        || typeof value !== 'string' || value.length > 2 * 1024 * 1024) {
+                        throw new Error('File có khóa hoặc dữ liệu không hợp lệ.');
+                    }
+                }
+                const hasBankProfile = Object.prototype.hasOwnProperty.call(backup.data, 'pocket_save_profile');
+                const warning = hasBankProfile
+                    ? '\n\nFile này có chứa hồ sơ và số tài khoản ngân hàng.'
+                    : '';
+                if (!confirm('Khôi phục ' + entries.length + ' mục dữ liệu? Dữ liệu cùng khóa hiện có sẽ bị ghi đè; các mục khác vẫn được giữ nguyên.' + warning)) return;
+
+                entries.forEach(([key, value]) => appStorage.setItem(key, value));
+                const current = loadChallengeData();
+                if (current) {
+                    currentTarget = current.target;
+                    isEnvelopeOpen = true;
+                    if (current.completed) showCompletedState(current);
+                    else showTargetState();
+                } else {
+                    showInitialState();
+                }
+                refreshAll();
+                showToast('Đã nhập dữ liệu. Pocket Save sẽ đồng bộ các thay đổi lên cloud.');
+            } catch (error) {
+                showToast(error && error.message ? error.message : 'Không thể đọc file sao lưu.');
+            }
+        }
+        function exportJournalCsv() {
+            const rows = loadAllChallengeData().sort((a, b) => a._dateKey.localeCompare(b._dateKey));
+            const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+            const lines = [
+                ['Ngày', 'Mục tiêu (VNĐ)', 'Đã tiết kiệm (VNĐ)', 'Hoàn thành', 'Ghi chú'].map(quote).join(','),
+                ...rows.map(row => [
+                    row._dateKey,
+                    row.target || 0,
+                    row.savedAmount || 0,
+                    row.completed ? 'Có' : 'Chưa',
+                    row.note || ''
+                ].map(quote).join(','))
+            ];
+            const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'pocket-save-journal-' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('Đã xuất nhật ký CSV.');
+        }
         function loadProfile() { try { const value = JSON.parse(appStorage.getItem('pocket_save_profile') || 'null'); return value && typeof value === 'object' ? value : null; } catch (e) { return null; } }
         function openProfilePage() { const profile = loadProfile(); $('profileFullName').value = profile?.fullName || ''; $('profileBank').value = profile?.bankCode || ''; $('profileAccountNumber').value = profile?.accountNumber || ''; $('profileAccountName').value = profile?.accountName || ''; switchPage('profile'); }
         function saveProfile() {
