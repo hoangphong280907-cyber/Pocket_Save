@@ -1,0 +1,34 @@
+name: Pocket Save cloud sync tests
+
+on:
+  pull_request:
+    paths:
+      - "cloud-sync.js"
+      - "tests/**"
+      - ".github/workflows/pocket-save-sync-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "cloud-sync.js"
+      - "tests/**"
+      - ".github/workflows/pocket-save-sync-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-sync:
+    name: Cloud sync unit and integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: node --check cloud-sync.js
+      - name: Run cloud sync tests
+        run: node --test tests/cloud-sync.test.cjs
