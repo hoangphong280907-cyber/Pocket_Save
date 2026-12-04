@@ -288,6 +288,10 @@
                     client_updated_at: conflict.remote_client_updated_at
                 })));
                 state.pendingConflicts = [];
+                state.lastSyncedAt = new Date().toISOString();
+                try {
+                    storage.setItem(LAST_SYNC_PREFIX + state.userId, state.lastSyncedAt);
+                } catch (_) {}
                 emit('success', 'Đã chọn dữ liệu cloud cho các mục xung đột.');
                 return true;
             }
@@ -298,6 +302,10 @@
             if (!state.started || !state.userId) {
                 emit('idle', 'Đăng nhập để bật đồng bộ dữ liệu.');
                 return Promise.resolve(false);
+            }
+            if (state.timer) {
+                root.clearTimeout(state.timer);
+                state.timer = null;
             }
             if (state.busy) {
                 state.queued = true;
